@@ -334,6 +334,13 @@
   .lightbox.on{display:flex}
   .lightbox img{max-width:100%;max-height:100%;border-radius:8px}
 
+  /* データの取り込み・書き出し */
+  .file-label{display:block;text-align:center;cursor:pointer;line-height:1.4}
+  #import-text{
+    width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px;
+    font-family:inherit;font-size:14px;background:#fff;color:var(--ink);line-height:1.5;
+  }
+
   /* 印刷 */
   @media print{
     @page{size:A4 portrait;margin:11mm 12mm}
@@ -367,7 +374,7 @@
       <span class="paw">🐾</span>
       <span>ワンニャン<span class="sub">おうちカルテ</span></span>
     </div>
-    <button class="pet-pill" id="pet-pill" onclick="switchTab('records')">みけ・腎ケア中</button>
+    <button class="pet-pill" id="pet-pill" onclick="switchTab('records')">リブ・慢性腎臓病・腎ケア中</button>
   </header>
 
   <main>
@@ -459,10 +466,12 @@
           <label>単位
             <select id="new-med-unit">
               <option value="錠">錠</option>
+              <option value="粒">粒</option>
               <option value="包">包</option>
               <option value="ml">ml</option>
               <option value="滴">滴</option>
               <option value="個">個</option>
+              <option value="回">回</option>
             </select>
           </label>
           <label>今の残数<input type="number" id="new-med-stock" inputmode="numeric" placeholder="30"></label>
@@ -480,11 +489,24 @@
         <div class="form-grid">
           <label>名前<input type="text" id="pet-name"></label>
           <label>種類<input type="text" id="pet-kind" placeholder="猫"></label>
+          <label>性別<input type="text" id="pet-sex" placeholder="男の子・女の子"></label>
+          <label>誕生日<input type="date" id="pet-birth"></label>
           <label class="full">ひとこと<input type="text" id="pet-note" placeholder="慢性腎臓病・腎ケア中"></label>
         </div>
         <button class="btn primary block" onclick="savePet()">保存する</button>
         <p class="hint small" id="storage-note">記録はこの端末のブラウザに自動保存されます（インターネットには送られません）。</p>
-        <button class="btn danger block" onclick="resetAll()">サンプルの状態に戻す</button>
+        <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+          <div class="card-title" style="margin-bottom:6px"><span>💾 データの引き継ぎ・取り込み</span></div>
+          <p class="hint small">記録をファイルに保存したり、ファイルから読み込んだりできます。データはこの端末の中だけで動き、インターネットには送られません。</p>
+          <label class="btn mint block file-label" for="import-file">📥 データを取り込む（JSONファイルを選ぶ）</label>
+          <input type="file" id="import-file" accept=".json,application/json" onchange="onImportFileChosen(this)" hidden>
+          <button class="btn block" onclick="exportBackup()">📤 今のデータを保存する（バックアップ）</button>
+          <p class="hint small" style="margin-top:8px">取り込むと、今の記録は取り込んだデータに置き換わります。心配なときは、先にバックアップを保存してください。</p>
+          <span class="sub-label">📋 テキストを貼り付けて取り込む</span>
+          <textarea id="import-text" rows="4" placeholder="アプリから書き出したJSONをここに貼り付け"></textarea>
+          <button class="btn small block" onclick="importFromText()">貼り付けた内容を取り込む</button>
+        </div>
+        <button class="btn danger block" onclick="resetAll()">初期データに戻す</button>
         <p class="hint small" style="text-align:center;margin-top:10px">ワンニャン おうちカルテ 試作版 ・ 2026-11-30</p>
       </div>
     </section>
@@ -536,7 +558,9 @@
 <script>
 'use strict';
 
-var LS_KEY = 'ouchikarte.v4';
+// 保存キーは v5。v4 には以前の見本データが残っているため、別キーにしてリブの初期データで開く。
+// データ形式そのものは version 4 のまま（取り込み・バックアップは従来のJSONと互換）。
+var LS_KEY = 'ouchikarte.v5';
 var WEEKDAYS = ['日','月','火','水','木','金','土'];
 
 var MOODS = [
@@ -695,43 +719,31 @@ function showToast(msg){
   toastTimer = setTimeout(function(){ t.classList.remove('on'); }, 2400);
 }
 
-/* ---------- サンプルデータ ---------- */
+/* ---------- 初期データ（リブ） ---------- */
 function seed(){
   return {
     version: 4,
-    introDismissed: false,
-    pet: { name:'みけ', kind:'猫', note:'慢性腎臓病・腎ケア中' },
-    visit: { date:'2026-12-10', time:'10:00', hospital:'さくら動物病院' },
+    introDismissed: true,
+    pet: { name:'リブ', kind:'猫', sex:'男の子', birth:'2018-02-22', note:'慢性腎臓病・腎ケア中' },
+    visit: { date:'2026-12-20', time:'10:30', hospital:'' },
     fluid: {
-      mode:'weekly', days:[1,4], interval:2, start:'2026-11-23', amount:'150ml',
-      logs:[
-        { date:'2026-11-26', time:'19:30', amount:'150ml' },
-        { date:'2026-11-23', time:'19:10', amount:'150ml' },
-        { date:'2026-11-19', time:'19:40', amount:'150ml' }
-      ]
+      mode:'weekly', days:[0,3], interval:2, start:'2026-11-30', amount:'', memo:'水曜日の夜・日曜日の朝',
+      logs:[]
     },
     meds: [
-      { id:'m1', name:'ラプロス', unit:'錠', stock:14, perDay:2, memo:'朝晩1錠ずつ・食後' },
-      { id:'m2', name:'ネフガード', unit:'包', stock:30, perDay:2, memo:'朝晩1包・食後' }
+      { id:'m1', name:'ラプロス', unit:'錠', stock:50, perDay:2, memo:'朝晩1錠ずつ・12/1から25日分' },
+      { id:'m2', name:'アンチノール', unit:'粒', stock:30, perDay:1, memo:'サプリ（残数は調整してください）' },
+      { id:'m3', name:'プロネフラ / イパキチン', unit:'回', stock:30, perDay:2, memo:'リン吸着剤（残数は調整してください）' }
     ],
     notes: [
-      { id:'n1', date:'2026-11-30', time:'07:40', mood:'good', text:'朝ごはんは半分くらい食べた。水をよく飲む。吐かず、うんちも普通。', photo:null },
-      { id:'n2', date:'2026-11-29', time:'21:10', mood:'worry', text:'夜うんちが少しゆるかった。元気はあるけど、いつもより寝ている時間が長い気がする。', photo:null },
-      { id:'n3', date:'2026-11-28', time:'08:05', mood:'good', text:'朝からよく鳴いて、台所までついてきた。食欲あり。', photo:null },
-      { id:'n4', date:'2026-11-27', time:'19:20', mood:'appetite', text:'フードをあまり食べなかったので、ウェットを少し足したら食べた。', photo:null },
-      { id:'n5', date:'2026-11-26', time:'19:35', mood:'normal', text:'皮下点滴 150ml。終わったあとはおとなしく寝ていた。', photo:null },
-      { id:'n6', date:'2026-11-24', time:'07:50', mood:'normal', text:'おしっこの量が少し多い気がする。色は薄い。', photo:null }
+      { id:'n1', date:'2026-11-30', time:'16:10', mood:'good', text:'リブくんの記録をスタートしました！', photo:null }
     ],
     labs: [
-      { id:'l1', date:'2026-11-15', cre:2.4, sdma:20, bun:38, weight:3.8, memo:'定期の血液検査。ラプロス100錠を処方。' },
-      { id:'l2', date:'2026-10-12', cre:2.5, sdma:22, bun:41, weight:3.7, memo:'腎臓の定期チェック。' },
-      { id:'l3', date:'2026-09-14', cre:2.7, sdma:24, bun:45, weight:3.6, memo:'夏バテ気味。療法食に切り替え。' }
+      { id:'l1', date:'2026-11-02', cre:6.94, sdma:null, bun:92.2, weight:null, memo:'リン 6.5' },
+      { id:'l2', date:'2026-11-22', cre:1.77, sdma:null, bun:39.6, weight:null, memo:'リン 5.0（数値大きく改善！）' }
     ],
     questions: [
-      { id:'q1', text:'ラプロスは今の量で続けて大丈夫ですか？', done:false },
-      { id:'q2', text:'皮下点滴は週2回のままでいいですか？', done:false },
-      { id:'q3', text:'フードの食べムラがあるとき、代わりに何をあげればいいですか？', done:false },
-      { id:'q4', text:'ネフガードとサプリの飲み合わせは大丈夫ですか？', done:false }
+      { id:'q1', text:'お薬の継続について（ラプロス・アンチノール・プロネフラ）', done:false }
     ],
     check: { conditions:['ckd'], text:'' }
   };
@@ -793,6 +805,12 @@ function fluidScheduleText(){
   }
   if (f.amount) s += ' ・ ' + f.amount;
   return s;
+}
+
+function fluidPlanText(){
+  var s = fluidScheduleText();
+  var m = String(state.fluid.memo || '').trim();
+  return m ? s + ' ・ ' + m : s;
 }
 
 function isFluidDay(dateStr){
@@ -862,7 +880,7 @@ function introHtml(){
   if (state.introDismissed) return '';
   return '<div class="card" style="background:var(--mint-light);border-color:#BFE9DA">'
     + '<div style="font-size:15px;line-height:1.6"><b>ようこそ！</b><br>'
-    + '見本の記録（みけちゃん）が入っています。ボタンを押して、実際の使い心地を試してみてください。</div>'
+    + '記録はこの端末のブラウザに保存されます。下の「わかった」を押すと、このまま使い始められます。</div>'
     + '<div class="btn-row"><button class="btn small" onclick="dismissIntro()">わかった</button></div>'
     + '</div>';
 }
@@ -902,7 +920,7 @@ function visitEditHtml(){
   return '<div class="edit-panel">'
     + '<label>受診日<input type="date" id="visit-date" value="' + esc(v.date || '') + '"></label>'
     + '<label>時間<input type="time" id="visit-time" value="' + esc(v.time || '') + '"></label>'
-    + '<label>病院名<input type="text" id="visit-hospital" value="' + esc(v.hospital || '') + '" placeholder="さくら動物病院"></label>'
+    + '<label>病院名<input type="text" id="visit-hospital" value="' + esc(v.hospital || '') + '" placeholder="動物病院の名前"></label>'
     + '<div class="btn-row"><button class="btn primary" onclick="saveVisit()">保存</button>'
     + '<button class="btn" onclick="toggleVisitEdit()">やめる</button></div>'
     + '</div>';
@@ -932,7 +950,7 @@ function fluidCardHtml(){
   var todayIsDay = isFluidDay(today);
   var past = f.logs.slice().sort(function(a,b){ return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
   var last = past[0];
-  var sched = fluidScheduleText();
+  var sched = fluidPlanText();
   var h = '';
 
   if (doneToday) {
@@ -983,6 +1001,7 @@ function fluidEditHtml(){
     }).join('') + '</div>';
   }
   h += '<label>1回の量<input type="text" id="fluid-amount" value="' + esc(f.amount || '') + '" placeholder="150ml"></label>'
+    + '<label>メモ（時間帯など）<input type="text" id="fluid-memo" value="' + esc(f.memo || '') + '" placeholder="水曜日の夜・日曜日の朝"></label>'
     + '<div class="btn-row"><button class="btn primary" onclick="saveFluid()">保存</button>'
     + '<button class="btn" onclick="toggleFluidEdit()">やめる</button></div>'
     + '</div>';
@@ -1015,6 +1034,7 @@ function saveFluid(){
     f.start = $('fluid-start').value || todayStr();
   }
   f.amount = $('fluid-amount').value.trim();
+  f.memo = $('fluid-memo').value.trim();
   ui.fluidEdit = false;
   save();
   renderAll();
@@ -1365,7 +1385,8 @@ function buildSheetHtml(){
     + '<h1>受診前まとめシート</h1>'
     + '</div>'
     + '<div class="sheet-head-right">'
-    + esc(p.name || '') + '（' + esc(p.kind || '') + '）<br>'
+    + esc(p.name || '') + '（' + esc(p.kind || '') + (p.sex ? '・' + esc(p.sex) : '') + '）<br>'
+    + (p.birth ? '生まれ ' + jpDate(p.birth) + '（' + esc(pAgeText(p.birth)) + '）<br>' : '')
     + esc(p.note || '') + '<br>'
     + '作成日 ' + jpDate(today)
     + '</div></div>';
@@ -1382,7 +1403,7 @@ function buildSheetHtml(){
     + (logs.length ? logs.map(function(l){
         return shortJp(l.date) + (l.amount ? ' ' + esc(l.amount) : '');
       }).join('、') : 'この1か月の記録はありません')
-    + '　／　予定：' + esc(fluidScheduleText())
+    + '　／　予定：' + esc(fluidPlanText())
     + '</div>';
 
   var notes = state.notes.slice().sort(function(a,b){
@@ -1627,6 +1648,8 @@ function renderPet(){
   var p = state.pet || {};
   $('pet-name').value = p.name || '';
   $('pet-kind').value = p.kind || '';
+  $('pet-sex').value = p.sex || '';
+  $('pet-birth').value = p.birth || '';
   $('pet-note').value = p.note || '';
   if (!storageOk) {
     $('storage-note').textContent = 'このブラウザでは保存ができないため、閉じると記録が消えます。';
@@ -1638,6 +1661,8 @@ function savePet(){
   state.pet = {
     name: $('pet-name').value.trim() || 'ペット',
     kind: $('pet-kind').value.trim(),
+    sex: $('pet-sex').value.trim(),
+    birth: $('pet-birth').value,
     note: $('pet-note').value.trim()
   };
   save();
@@ -1646,12 +1671,12 @@ function savePet(){
 }
 
 function resetAll(){
-  if (!confirm('サンプルの状態に戻します。今の記録は消えます。よろしいですか？')) return;
+  if (!confirm('初期データ（リブ）に戻します。今の記録は消えます。よろしいですか？')) return;
   state = normalize(seed());
   state.introDismissed = true;
   save();
   renderAll();
-  showToast('サンプルに戻しました');
+  showToast('初期データに戻しました');
 }
 
 /* ---------- サプリ安全チェック ---------- */
@@ -1765,6 +1790,107 @@ function runCheck(){
   var hits = evaluateSupp(text);
   if (hits.length) showToast('気をつけたい成分が ' + hits.length + ' つ見つかりました');
   else showToast('登録した危険・注意成分は見つかりませんでした');
+}
+
+/* ---------- データの取り込み・書き出し ---------- */
+var IMPORT_KEYS = ['pet','visit','fluid','meds','notes','labs','questions','check'];
+
+function pAgeText(birth){
+  var b = parseDate(birth);
+  if (!b) return '';
+  var n = new Date();
+  var m = (n.getFullYear() - b.getFullYear()) * 12 + (n.getMonth() - b.getMonth());
+  if (n.getDate() < b.getDate()) m -= 1;
+  if (m < 0) return '';
+  var y = Math.floor(m / 12), mm = m % 12;
+  return y + '歳' + (mm ? mm + 'か月' : '');
+}
+
+function looksLikeKarte(src){
+  for (var i = 0; i < IMPORT_KEYS.length; i++) if (src[IMPORT_KEYS[i]]) return true;
+  return false;
+}
+
+function parseImportObject(text){
+  var raw = String(text === null || typeof text === 'undefined' ? '' : text).replace(/^\uFEFF/, '');
+  var obj;
+  try { obj = JSON.parse(raw); }
+  catch (e) { return { error: 'JSONの形式が正しくありません' }; }
+  if (!obj || typeof obj !== 'object' || Object.prototype.toString.call(obj) === '[object Array]') {
+    return { error: 'データの形式が正しくありません' };
+  }
+  var src = obj;
+  if (!looksLikeKarte(src) && src.data && typeof src.data === 'object') src = src.data;
+  if (!looksLikeKarte(src)) return { error: 'おうちカルテのデータに見えません' };
+  if (src.version && Number(src.version) !== 4) {
+    return { error: 'このアプリのデータではありません（version ' + src.version + '）' };
+  }
+  return { data: src };
+}
+
+function applyImportedData(src){
+  if (!confirm('今の記録を、取り込んだデータに置き換えます。よろしいですか？\n（心配なときは、先に「今のデータを保存する」でバックアップできます）')) {
+    return false;
+  }
+  state = normalize(src);
+  state.introDismissed = true;
+  if (!save()) { showToast('保存できませんでした'); return false; }
+  ui.visitEdit = false;
+  ui.fluidEdit = false;
+  ui.refillId = null;
+  ui.editMedId = null;
+  renderAll();
+  showToast('データを取り込みました！');
+  return true;
+}
+
+function importJsonText(text){
+  var res = parseImportObject(text);
+  if (res.error) { showToast('取り込めません：' + res.error); return false; }
+  return applyImportedData(res.data);
+}
+
+function onImportFileChosen(input){
+  var file = input && input.files && input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    importJsonText(reader.result);
+    input.value = '';
+  };
+  reader.onerror = function(){ showToast('ファイルを読み込めませんでした'); };
+  reader.readAsText(file, 'utf-8');
+}
+
+function importFromText(){
+  var el = $('import-text');
+  var text = el ? String(el.value || '').trim() : '';
+  if (!text) { showToast('JSONを貼り付けてください'); return; }
+  if (importJsonText(text) && el) el.value = '';
+}
+
+function exportBackup(){
+  var name = 'ouchikarte-backup-' + todayStr() + '.json';
+  var text = JSON.stringify(state, null, 2);
+  try {
+    var blob = new Blob([text], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.style.display = 'none';
+    if (document.body && document.body.appendChild) document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){
+      try { URL.revokeObjectURL(url); } catch (e) {}
+      if (a.parentNode && a.parentNode.removeChild) a.parentNode.removeChild(a);
+    }, 1500);
+    showToast('バックアップを保存しました');
+    return name;
+  } catch (e) {
+    showToast('保存できませんでした。Safariの共有ボタンから保存してみてください');
+    return '';
+  }
 }
 
 /* ---------- 画面切替・初期化 ---------- */
