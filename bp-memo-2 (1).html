@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="血圧手帳" />
+<meta name="format-detection" content="telephone=no" />
+<meta name="theme-color" content="#f2f5f9" />
+<title>声でかける血圧手帳</title>
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAFEElEQVR42pVWSYxc1RU9973360/V7Wp3g7FCwqBEAoNAQRYogFBQDGYQRpYAyQqCDSxYAMqCBZvsIyWr7EAsQEJigcIoITJITkIigRIpBrwCmsFujO24q6q7hj/ek8Wvqq6pK+bqL/7/T++O5557pZcrForMfFR/RCaPdhHHhcoFoEx+A9UVI8M3gZC76XE6eVS5RbIoS1XF6HTSX6kMVHGIiBhnrTETIXFuBKSmWZZluRFYIzJlecyAVvEISPgekhwQFwY1jF0i4MYDILXXSwx0JQ6CmidyMUkGgPWzSehxta7b3V49DgWGYzXgUDt7vX7NyNqe5YtRSoCkKn731rdJpq1uefuB5SMHw1antxRHIjIoFYnqSdJcqGt76hfptSqNyHv/bi2F9rmjP7is4f3pP61mzwucJGk29BpGQSWVzLK0UY/wPeVMM7vxythZefaB/ddeHp5t5UtxlGYZleSwBgLkRWEEQc2b6ypAQCrEVNkEaUiqHP5p4zd/2CiV3zXzc+382ssDUqxIXpaecwTkfC8XkSRNjRb7V/5f9itITBb/q3PJOx8198Tu4dtWw5oBsLnVgXWB75OUc71MRPpJ4qhzDRQnPy7WPzd7Gt7BWySKAbDXzf/1obZb7uof2+tumIXa5laHxoaBT3IAUxJTHQcSZdl9+cX8o3/CGJSl+cv79WeeA9n5/W/1zAashap3863hY0/QWIiYYd8QJMmqDxQUQEE7BJ9UeTcmOf7n9O/HzeoaqLCuOH1KW0298N/i6y/NJfugCkH6wXF7xVXBoXugOuItAhV2SO7AdCIAEQD5pycQRqpKomy34Pv2h1eYvasMIk2Tst3WfsJakH96Yqow4zoHVMHZYorQqxXNTRPXmSa16290V16FLEMYsSxhgtpNB4uz3+mpb+j5oysTNgAFXMWDHKB2gpaDnx+CGLO8LFEc3HGnXbskO/kJjHHXHKg/dIxFLr7P7W2zsncUQZXhUplBbalKyjfbSYUiH/qj1QZ3EkmIaKuVfnLC1Oud11+z+y5DloW/uLt24PruO29233wd1tYfORbf/yCoEDMy8G1zK6WEYVChaBTB3BZD/4O/9v/xN7dvf76xwc52dN8DKMvuu29pUYY3/yy68xBUpzqDpA6QRMNBAWTOsBExjcbe539df+hY2e1KENB52foXnT++l58/H917f+PpX0kU73T4GA8qB4981e4T2Op1Q8OfXLrGKVPD1u28/Ub71VckikVEO9vLjz6+dOTobGNX109faPcUYRiSdL0iK1j2itRzbv7QJKFaP3JUgrD50gsAV558Kr7r8CAz82aGAgoSVNAlZW7EYMEAr7SUZXz3Pen6FwDiuw6jLGHtAs5Somo0BwiHWVskxoBs/PKxQd6MWTQqSGJoYDB3rE2KAgsCEQFglpYuZsdJCxXrlCBhQFDprO3mxXaSzunqqZrvuqAMLvazvJsX1lpVcjDRQADGufULmwMyXFyP3bUDONXcMs5BpNI8IDslfL+2meafnbswWtmqsT4jE1zGne0LApzabLez0vd9HZHdeEriKDzd6XTz7Oq9K8thIDPDa4F00myjtd1OizgKORaSfHjm/FSs/STVsow9FzlnZgyIiGfsJGaQFmW/KI1zge9PbVNTmx0BCYKA1LQoe3k+W1ERiZw/9cdaF/i+GfDdBBtM76ajlHqeV4M3r8wSThoY8tv40N3R6XYH5Hw8GsxM74XyP/RIEDBJIPmUAAAAAElFTkSuQmCC">
+<style>
+  :root{
+    --bg:#f2f5f9;
+    --card:#ffffff;
+    --ink:#16202c;
+    --muted:#5f6d7c;
+    --line:#e3e9f1;
+    --red:#d64545;
+    --blue:#2f6fd0;
+    --green:#2c7a5b;
+    --amber:#c9812a;
+    --radius:18px;
+    --shadow:0 1px 3px rgba(16,32,48,.07), 0 8px 24px rgba(16,32,48,.04);
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; }
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;
+    background:var(--bg); color:var(--ink);
+    font-size:17px; line-height:1.55;
+    padding-bottom:calc(104px + env(safe-area-inset-bottom));
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{ max-width:600px; margin:0 auto; padding:0 14px; }
+  h1,h2{ margin:0; font-weight:800; letter-spacing:.01em; }
+  h1{ font-size:22px; }
+  h2{ font-size:18px; }
+
+  header{ padding:20px 2px 4px; }
+  header .sub{ color:var(--muted); font-size:14px; margin-top:3px; }
+
+  .card{
+    background:var(--card); border-radius:var(--radius); padding:16px;
+    margin:12px 0; box-shadow:var(--shadow); border:1px solid rgba(226,233,241,.9);
+  }
+  .card-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+
+  /* ---- 音声ボタン ---- */
+  .mic{
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    width:100%; border:none; border-radius:16px; padding:20px 14px;
+    font-size:21px; font-weight:800; color:#fff; letter-spacing:.02em;
+    background:linear-gradient(180deg,#e05a52,#c8383a);
+    box-shadow:0 8px 20px rgba(200,56,58,.28);
+    cursor:pointer; transition:transform .06s ease;
+  }
+  .mic:active{ transform:scale(.985); }
+  .mic.listening{
+    background:linear-gradient(180deg,#ef8f3f,#dd6326);
+    box-shadow:0 8px 20px rgba(221,99,38,.30);
+    animation:breathe 1.3s ease-in-out infinite;
+  }
+  @keyframes breathe{ 0%,100%{ opacity:1 } 50%{ opacity:.75 } }
+
+  .mic-status{ font-size:15px; color:var(--muted); margin-top:10px; min-height:0; }
+  .mic-status.on{ color:#b5520f; font-weight:700; }
+
+  .or{
+    display:flex; align-items:center; gap:10px;
+    color:#8b98a6; font-size:13px; margin:16px 0 8px;
+  }
+  .or::before,.or::after{ content:""; flex:1; height:1px; background:var(--line); }
+
+  .input-row{ display:flex; flex-direction:column; gap:10px; }
+  .input-row input[type=text]{
+    width:100%; font-size:17px; padding:15px 14px; border-radius:14px;
+    border:1.5px solid #cfd9e5; background:#fbfcfe; color:var(--ink);
+  }
+  .input-row input[type=text]:focus{ outline:none; border-color:#7aa7e0; background:#fff; }
+  .hint{ font-size:13px; color:#8b98a6; margin-top:8px; }
+
+  button{ font-family:inherit; }
+  .primary{
+    border:none; border-radius:14px; padding:14px 18px; font-size:17px; font-weight:800;
+    color:#fff; background:linear-gradient(180deg,#3a7fd5,#2b62b4);
+    box-shadow:0 4px 12px rgba(43,98,180,.22); cursor:pointer;
+  }
+  .primary:active{ transform:scale(.99); }
+  .primary.big{ padding:17px 20px; font-size:19px; flex:1; }
+  .ghost{
+    border:1.5px solid #cfd9e5; background:#fff; color:#435263;
+    border-radius:14px; padding:14px 18px; font-size:16px; font-weight:700; cursor:pointer;
+  }
+  .small{ padding:10px 14px; font-size:15px; border-radius:12px; }
+  .primary-outline{
+    border:1.5px solid #2b62b4; background:#fff; color:#2b62b4;
+    border-radius:12px; padding:10px 14px; font-size:15px; font-weight:700; cursor:pointer;
+  }
+
+  /* ---- 確認カード ---- */
+  .confirm-title{ font-size:18px; font-weight:800; }
+  .raw{ font-size:14px; color:var(--muted); margin:4px 0 12px; word-break:break-all; }
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .field{ display:flex; flex-direction:column; gap:6px; font-size:14px; color:var(--muted); font-weight:700; }
+  .field input{
+    font-size:20px; font-weight:700; padding:12px; border-radius:12px;
+    border:1.5px solid #cfd9e5; background:#fbfcfe; color:var(--ink); width:100%;
+  }
+  .field input:focus{ outline:none; border-color:#7aa7e0; background:#fff; }
+  .slots{ display:flex; gap:8px; }
+  .slot-btn{
+    flex:1; padding:12px 0; font-size:17px; font-weight:700; border-radius:12px;
+    border:1.5px solid #cfd9e5; background:#fbfcfe; color:#5f6d7c; cursor:pointer;
+  }
+  .slot-btn.active{ background:#eaf1fc; border-color:#3a7fd5; color:#1f4f96; }
+  .warn{ color:#b5520f; font-size:14px; line-height:1.6; margin-top:10px; }
+  .warn:empty{ display:none; }
+  .btn-row{ display:flex; gap:10px; margin-top:14px; align-items:stretch; }
+
+  /* ---- サマリー ---- */
+  .stats{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .stat-label{ font-size:13px; color:var(--muted); font-weight:700; }
+  .stat-big{ font-size:26px; font-weight:800; letter-spacing:.01em; }
+  .stat-big .u{ font-size:13px; color:var(--muted); font-weight:700; margin-left:3px; }
+  .stat-sub{ font-size:13px; color:var(--muted); }
+
+  /* ---- グラフ ---- */
+  .tabs{ display:flex; gap:6px; background:#eef2f7; padding:4px; border-radius:12px; }
+  .tab{
+    border:none; background:transparent; padding:8px 12px; border-radius:9px;
+    font-size:14px; font-weight:700; color:#5f6d7c; cursor:pointer;
+  }
+  .tab.active{ background:#fff; color:#1f4f96; box-shadow:0 1px 3px rgba(16,32,48,.12); }
+  .legend{ display:flex; flex-wrap:wrap; gap:14px; font-size:13px; color:var(--muted); margin-bottom:6px; }
+  .lg{ display:flex; align-items:center; gap:6px; }
+  .dot{ display:inline-block; width:11px; height:11px; border-radius:50%; }
+  .dot.red{ background:#d64545; }
+  .dot.blue{ background:#2f6fd0; }
+  .dash{ display:inline-block; width:18px; height:0; border-top:2px dashed #e8993f; }
+  .chart-wrap{ width:100%; }
+  .chart-wrap svg{ width:100%; height:auto; display:block; }
+  .period-stats{ display:flex; flex-wrap:wrap; gap:6px 16px; font-size:14px; color:#435263; margin-top:6px; }
+  .period-stats b{ font-size:17px; }
+
+  /* ---- 一覧 ---- */
+  .count{ font-size:13px; color:var(--muted); }
+  .sample-banner{
+    background:#fff8ec; border:1px solid #f0d9b0; border-radius:14px;
+    padding:12px 14px; font-size:14px; color:#7a5518; margin-bottom:12px;
+    display:flex; flex-direction:column; gap:10px; align-items:flex-start;
+  }
+  .sample-banner[hidden]{ display:none; }
+  .empty{ color:var(--muted); font-size:15px; padding:8px 2px; }
+  .day-group{ border-top:1px solid var(--line); padding-top:10px; margin-top:10px; }
+  .day-group:first-child{ border-top:none; padding-top:0; margin-top:0; }
+  .day-head{ display:flex; align-items:baseline; gap:7px; margin-bottom:6px; }
+  .day-head .day{ font-size:16px; font-weight:800; }
+  .day-head .wd{ font-size:13px; color:var(--muted); }
+  .today-tag{ font-size:11px; font-weight:700; color:#fff; background:#3a7fd5; border-radius:999px; padding:1px 8px; }
+  .rec-row{ display:flex; align-items:center; gap:10px; padding:8px 0; }
+  .rec-row.sample{ opacity:.95; }
+  .slot-badge{
+    width:34px; height:34px; flex:0 0 34px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:15px; font-weight:800;
+  }
+  .slot-badge.morning{ background:#e7f3ec; color:#1f6b4a; }
+  .slot-badge.night{ background:#ecf0f9; color:#2b4a86; }
+  .rec-val{ font-size:20px; font-weight:800; display:flex; align-items:baseline; gap:3px; }
+  .rec-val .sys{ color:var(--red); }
+  .rec-val .dia{ color:var(--blue); }
+  .rec-val .slash{ color:#9aa6b4; font-size:16px; }
+  .rec-pulse{ font-size:14px; color:var(--muted); font-weight:700; }
+  .rec-actions{ margin-left:auto; display:flex; gap:6px; }
+  .icon-btn{
+    border:1px solid #d5dee9; background:#fff; color:#435263; border-radius:10px;
+    padding:7px 10px; font-size:13px; font-weight:700; cursor:pointer;
+  }
+  .icon-btn.danger{ color:#b33a3a; border-color:#eccfcf; }
+  .tools{ display:flex; gap:10px; margin-top:14px; }
+  .tools .ghost{ flex:1; font-size:15px; padding:12px; }
+  .foot{ color:#98a4b2; font-size:12px; text-align:center; padding:6px 0 10px; }
+
+  /* ---- 下部ナビ ---- */
+  .bottom-nav{
+    position:fixed; left:0; right:0; bottom:0; z-index:30;
+    display:flex; gap:10px; max-width:600px; margin:0 auto;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg, rgba(242,245,249,0), #f2f5f9 38%);
+  }
+  .bottom-nav button{
+    flex:1; display:flex; align-items:center; justify-content:center; gap:7px;
+    border-radius:15px; padding:15px 8px; font-size:16px; font-weight:800;
+    border:1px solid #d5dee9; background:#fff; color:#2b3a4a; cursor:pointer;
+    box-shadow:0 2px 8px rgba(16,32,48,.08);
+  }
+  .bottom-nav button.blue{ background:linear-gradient(180deg,#3a7fd5,#2b62b4); color:#fff; border-color:#2b62b4; }
+  .bottom-nav button span{ font-size:19px; }
+
+  /* ---- 病院で見せる画面 ---- */
+  .hospital{
+    position:fixed; inset:0; z-index:60; background:#fff; overflow:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .hospital[hidden]{ display:none; }
+  .hosp-inner{ max-width:880px; margin:0 auto; padding:14px 16px calc(28px + env(safe-area-inset-bottom)); }
+  .hosp-head{ display:flex; justify-content:space-between; gap:10px; margin-bottom:6px; }
+  .hosp-title{ display:flex; align-items:baseline; gap:12px; border-bottom:2px solid #16202c; padding-bottom:8px; }
+  .hosp-title h2{ font-size:22px; }
+  .hosp-sub{ font-size:14px; color:var(--muted); }
+  .hosp-summary{ display:flex; flex-wrap:wrap; gap:6px 22px; font-size:14px; color:#33404f; padding:10px 0; }
+  .hosp-summary b{ font-size:18px; }
+  .hosp-table{ width:100%; border-collapse:collapse; margin-top:10px; font-size:14px; }
+  .hosp-table th,.hosp-table td{ border:1px solid #d8e0ea; padding:7px 6px; text-align:center; vertical-align:middle; }
+  .hosp-table th{ background:#f2f5f9; font-size:13px; font-weight:800; color:#33404f; }
+  .hosp-table td.d{ font-weight:700; white-space:nowrap; }
+  .hosp-table .v{ font-size:16px; font-weight:800; }
+  .hosp-table .v .s{ color:var(--red); }
+  .hosp-table .v .sep{ color:#9aa6b4; font-weight:700; margin:0 1px; }
+  .hosp-table .v .dd{ color:var(--blue); }
+  .hosp-table .p{ font-size:12px; color:var(--muted); }
+  .hosp-table .none{ color:#b6c0cc; }
+  .hosp-note{ font-size:12px; color:#8b98a6; margin-top:10px; }
+
+  /* ---- トースト ---- */
+  .toast{
+    position:fixed; left:50%; bottom:calc(104px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+    background:#16202c; color:#fff; font-size:15px; font-weight:700;
+    padding:12px 18px; border-radius:14px; z-index:90; max-width:88vw; text-align:center;
+    box-shadow:0 8px 24px rgba(0,0,0,.25);
+  }
+  .toast[hidden]{ display:none; }
+
+  .warn-card{
+    background:#fdecec; border-color:#f3c9c9; color:#8b2b2b;
+    font-size:14px; line-height:1.6;
+  }
+  .warn-card[hidden]{ display:none; }
+
+  @media (min-width:520px){
+    .input-row{ flex-direction:row; }
+    .input-row input[type=text]{ flex:1; }
+    .input-row .primary{ white-space:nowrap; }
+  }
+
+  /* ---- 印刷（A4想定） ---- */
+  @media print{
+    @page{ size:A4 portrait; margin:12mm; }
+    html,body{ background:#fff !important; padding:0 !important; font-size:11pt; }
+    body > *:not(.hospital){ display:none !important; }
+    .hospital{ position:static !important; display:block !important; overflow:visible !important; background:#fff; }
+    .no-print{ display:none !important; }
+    .hosp-inner{ max-width:none; padding:0; }
+    .hosp-title h2{ font-size:16pt; }
+    .hosp-table{ font-size:9pt; page-break-inside:auto; }
+    .hosp-table tr{ page-break-inside:avoid; }
+    .hosp-table th,.hosp-table td{ padding:3px 4px; }
+    .hosp-table .v{ font-size:10.5pt; }
+    .chart-wrap{ page-break-inside:avoid; max-width:150mm; margin:2mm auto 0; }
+    .hosp-summary{ padding:6px 0; }
+    .hosp-note{ margin-top:4mm; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>🩺 声でかける血圧手帳</h1>
+    <div class="sub">「今日 上128 下82 脈拍68」と話すだけで記録できます</div>
+  </header>
+
+  <section class="card warn-card" id="storageWarn" hidden>
+    ⚠️ この開き方では記録を保存できません。Safariで開き直すと、記録が端末に残ります。
+  </section>
+
+  <section class="card">
+    <button id="micBtn" class="mic" type="button">🎤 声で記録する</button>
+    <div id="micStatus" class="mic-status" aria-live="polite"></div>
+
+    <div class="or">または キーボードで入力</div>
+    <div class="input-row">
+      <input id="freeInput" type="text" enterkeyhint="done" autocomplete="off"
+             placeholder="例：12月1日 上128 下82 脈拍68" />
+      <button id="parseBtn" class="primary" type="button">この内容で登録</button>
+    </div>
+    <div class="hint">入力欄をタップして、iPhoneキーボードの 🎤 で話してもOK</div>
+  </section>
+
+  <section class="card" id="confirmCard" hidden>
+    <div class="confirm-title" id="confirmTitle">この内容で記録しますか？</div>
+    <div class="raw" id="confirmRaw"></div>
+    <div class="grid">
+      <label class="field"><span>日付</span><input id="fDate" type="date" /></label>
+      <div class="field">
+        <span>時間帯</span>
+        <div class="slots">
+          <button type="button" class="slot-btn" data-slot="morning">朝</button>
+          <button type="button" class="slot-btn" data-slot="night">夜</button>
+        </div>
+      </div>
+      <label class="field"><span>最高（上）</span><input id="fSys" type="number" inputmode="numeric" min="40" max="320" /></label>
+      <label class="field"><span>最低（下）</span><input id="fDia" type="number" inputmode="numeric" min="20" max="220" /></label>
+      <label class="field"><span>脈拍</span><input id="fPulse" type="number" inputmode="numeric" min="20" max="250" /></label>
+    </div>
+    <div class="warn" id="confirmWarn"></div>
+    <div class="btn-row">
+      <button id="saveBtn" class="primary big" type="button">記録する</button>
+      <button id="cancelBtn" class="ghost" type="button">キャンセル</button>
+    </div>
+  </section>
+
+  <section class="card stats">
+    <div>
+      <div class="stat-label">最新の記録</div>
+      <div class="stat-big" id="latestBP">—</div>
+      <div class="stat-sub" id="latestMeta">&nbsp;</div>
+    </div>
+    <div>
+      <div class="stat-label">7日平均</div>
+      <div class="stat-big" id="avgBP">—</div>
+      <div class="stat-sub" id="avgMeta">&nbsp;</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>血圧のグラフ</h2>
+      <div class="tabs" id="periodTabs">
+        <button type="button" class="tab active" data-days="7">7日</button>
+        <button type="button" class="tab" data-days="14">14日</button>
+        <button type="button" class="tab" data-days="30">30日</button>
+      </div>
+    </div>
+    <div class="legend">
+      <span class="lg"><i class="dot red"></i>最高血圧</span>
+      <span class="lg"><i class="dot blue"></i>最低血圧</span>
+      <span class="lg"><i class="dash"></i>高血圧の目安 135 / 85</span>
+    </div>
+    <div class="chart-wrap"><svg id="chart" role="img" aria-label="血圧の推移グラフ"></svg></div>
+    <div class="period-stats" id="periodStats"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>記録一覧</h2><span class="count" id="recCount"></span></div>
+    <div class="sample-banner" id="sampleBanner" hidden>
+      <div>いまは<strong>サンプルデータ</strong>を表示しています。使い心地を確かめたら、自分の記録を始めましょう。</div>
+      <button id="clearSampleBtn" class="primary-outline" type="button">自分の記録を始める（サンプル削除）</button>
+    </div>
+    <div id="recList" class="rec-list"></div>
+    <div class="tools">
+      <button id="csvBtn" class="ghost" type="button">📄 CSVで書き出す</button>
+    </div>
+  </section>
+
+  <footer class="foot">データはこの端末のブラウザ内だけに保存されます（外部送信なし）</footer>
+</div>
+
+<nav class="bottom-nav">
+  <button id="navRecord" type="button"><span>🎤</span>声で記録</button>
+  <button id="navHospital" type="button" class="blue"><span>🏥</span>病院で見せる</button>
+</nav>
+
+<div id="hospital" class="hospital" hidden>
+  <div class="hosp-inner">
+    <div class="hosp-head no-print">
+      <button id="closeHosp" class="ghost small" type="button">← もどる</button>
+      <button id="printBtn" class="primary small" type="button">🖨 印刷 / PDF</button>
+    </div>
+    <div class="hosp-title">
+      <h2>血圧記録</h2>
+      <div class="hosp-sub" id="hospRange"></div>
+    </div>
+    <div class="hosp-summary" id="hospSummary"></div>
+    <div class="chart-wrap"><svg id="hospChart" role="img" aria-label="直近14日の血圧グラフ"></svg></div>
+    <table class="hosp-table" id="hospTable"></table>
+    <div class="hosp-note">※ 「朝」「夜」は測定した時間帯です。血圧の単位は mmHg、脈拍は 回/分。</div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<noscript><p style="padding:20px">このアプリは JavaScript が必要です。</p></noscript>
+
+<script>
+(function(){
+'use strict';
+
+var STORE_KEY = 'bp_memo.v1';
+var SLOT_LABEL = { morning:'朝', night:'夜' };
+
+/* ============================ 基本ユーティリティ ============================ */
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function toISO(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+function fromISO(iso){ var p = String(iso).split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+function todayISO(){ return toISO(new Date()); }
+function addDays(iso, n){ var d = fromISO(iso); d.setDate(d.getDate() + n); return toISO(d); }
+function fmtMD(iso){ var d = fromISO(iso); return (d.getMonth()+1) + '/' + d.getDate(); }
+function fmtJa(iso){ var d = fromISO(iso); return (d.getMonth()+1) + '月' + d.getDate() + '日'; }
+function weekdayJp(iso){ return ['日','月','火','水','木','金','土'][fromISO(iso).getDay()]; }
+function defaultSlot(now){
+  var h = (now || new Date()).getHours();
+  return (h >= 4 && h <= 15) ? 'morning' : 'night';
+}
+function uid(){ return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+/* ============================ 自然文パーサー ============================ */
+
+function normalizeText(raw){
+  var s = String(raw == null ? '' : raw);
+  // 全角数字 → 半角
+  s = s.replace(/[\uFF10-\uFF19]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+  // 全角スペース・改行・タブ
+  s = s.replace(/[\u3000\r\n\t]/g, ' ');
+  s = s.replace(/：/g, ':');
+  return s;
+}
+
+// 年月日を検証して Date を返す（存在しない日付は null）
+function makeValidDate(y, m, d){
+  if(!(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return null;
+  if(!(y >= 1990 && y <= 2100)) return null;
+  var dt = new Date(y, m-1, d);
+  if(dt.getFullYear() !== y || dt.getMonth() !== m-1 || dt.getDate() !== d) return null;
+  return dt;
+}
+function startOfDay(now){
+  var base = (now || new Date());
+  return new Date(base.getFullYear(), base.getMonth(), base.getDate()).getTime();
+}
+
+// 年月日をISOへ。未来の日付は前年に寄せる（記録は過去のものが多いため）
+function buildDate(y, m, d, now){
+  var dt = makeValidDate(y, m, d);
+  if(!dt) return null;
+  if(dt.getTime() > startOfDay(now)) dt = makeValidDate(y-1, m, d);
+  return dt ? toISO(dt) : null;
+}
+
+// 「30日」のように日だけ言われた場合：今月 → 未来なら前月 → それでも未来なら前年
+function buildDayOnly(day, now){
+  var y = now.getFullYear(), m = now.getMonth() + 1;
+  var cand = makeValidDate(y, m, day);
+  if(cand && cand.getTime() <= startOfDay(now)) return toISO(cand);
+  var prev = makeValidDate(y, m - 1, day);
+  if(prev) return toISO(prev);
+  if(cand) return toISO(makeValidDate(y - 1, m, day) || cand);
+  return null;
+}
+
+/**
+ * 自然な話し言葉から 日付・時間帯・最高・最低・脈拍 を抜き出す。
+ * @param {string} raw 入力テキスト
+ * @param {Date} [now] 基準日時（テスト用）
+ */
+function parseBP(raw, now){
+  now = now || new Date();
+  var res = {
+    date: toISO(now),
+    slot: defaultSlot(now),
+    sys: null, dia: null, pulse: null,
+    warnings: [],
+    text: String(raw == null ? '' : raw).trim(),
+    hits: {}
+  };
+  var s = normalizeText(raw);
+  if(!s.trim()){ res.warnings.push('内容が空でした'); return res; }
+
+  var i, m, mm;
+
+  /* --- 1) 朝・夜が組み込まれた相対表現 --- */
+  var comps = [
+    { re:/(今朝方?|けさ)/, day:0, slot:'morning' },
+    { re:/(今夜|今晩|こんばん)/, day:0, slot:'night' },
+    { re:/(昨夜|昨晩|ゆうべ|夕べ|さくばん)/, day:-1, slot:'night' }
+  ];
+  var dateFound = false, slotFound = false;
+  for(i = 0; i < comps.length; i++){
+    m = s.match(comps[i].re);
+    if(m){
+      res.date = addDays(toISO(now), comps[i].day);
+      res.slot = comps[i].slot;
+      res.hits.date = m[0];
+      res.hits.slot = m[0];
+      dateFound = true; slotFound = true;
+      s = s.replace(comps[i].re, ' ');
+      break;
+    }
+  }
+
+  /* --- 2) 相対日付 --- */
+  if(!dateFound){
+    var rels = [
+      { re:/(一昨日|おととい)/, day:-2 },
+      { re:/(昨日|きのう|さくじつ)/, day:-1 },
+      { re:/(今日|きょう|本日)/, day:0 }
+    ];
+    for(i = 0; i < rels.length; i++){
+      m = s.match(rels[i].re);
+      if(m){
+        res.date = addDays(toISO(now), rels[i].day);
+        res.hits.date = m[0];
+        dateFound = true;
+        s = s.replace(rels[i].re, ' ');
+        break;
+      }
+    }
+  }
+
+  /* --- 3) 明示的な日付 --- */
+  if(!dateFound){
+    var datePats = [
+      { re:/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日?/, y:1, mo:2, d:3 },
+      { re:/(\d{1,2})\s*月\s*(\d{1,2})\s*日?/, y:0, mo:1, d:2 },
+      { re:/(?:^|[^\d\/])(\d{1,2})\s*[\/／]\s*(\d{1,2})(?!\d)/, y:0, mo:1, d:2 },
+      { re:/(?:^|[^\d])(\d{1,2})\s*日(?!\s*(?:分|間|目|に))/, y:0, mo:0, d:1, dayOnly:true }
+    ];
+    for(i = 0; i < datePats.length; i++){
+      var p = datePats[i];
+      var rx = new RegExp(p.re.source, 'g');
+      var done = false;
+      while((mm = rx.exec(s))){
+        var yy = p.y ? +mm[p.y] : now.getFullYear();
+        var mo = p.mo ? +mm[p.mo] : (now.getMonth() + 1);
+        var dd = +mm[p.d];
+        var iso = p.dayOnly ? buildDayOnly(dd, now) : buildDate(yy, mo, dd, now);
+        if(iso){
+          res.date = iso;
+          res.hits.date = mm[0].trim();
+          s = s.slice(0, mm.index) + ' ' + s.slice(mm.index + mm[0].length);
+          dateFound = true; done = true;
+          break;
+        }
+        if(rx.lastIndex === mm.index) rx.lastIndex++;
+      }
+      if(done) break;
+    }
+  }
+
+  /* --- 4) 時間帯 --- */
+  if(!slotFound){
+    var mSlot = s.match(/(朝方|朝|あさ|起床|起きた|起きて|起きぬけ|モーニング)/);
+    if(mSlot){
+      res.slot = 'morning'; res.hits.slot = mSlot[0]; slotFound = true;
+      s = s.replace(mSlot[0], ' ');
+    } else {
+      var nSlot = s.match(/(夜間|夜中|夜|よる|晩|ばん|寝る前|ねるまえ|就寝前|夕方|ゆうがた)/);
+      if(nSlot){
+        res.slot = 'night'; res.hits.slot = nSlot[0]; slotFound = true;
+        s = s.replace(nSlot[0], ' ');
+      }
+    }
+  }
+
+  /* --- 5) ラベル付きの数値 --- */
+  // 「最低」系を先に処理する（「最低血圧」の "血圧" を最高と誤認しないため）
+  var labelPass = [
+    { key:'dia', re:/(?:最低血圧|最低|下の血圧|下の|下|拡張期血圧|拡張期|低い方)\s*(?:の)?\s*(?:血圧)?\s*[:：]?\s*(?:が|は|を)?\s*(\d{1,3})/ },
+    { key:'sys', re:/(?:最高血圧|最高|上の血圧|上の|上|収縮期血圧|収縮期|高い方|血圧)\s*(?:の)?\s*(?:血圧)?\s*[:：]?\s*(?:が|は|を)?\s*(\d{1,3})/ },
+    { key:'pulse', re:/(?:脈拍数|脈拍|心拍数|心拍|パルス|ぷるす|脈)\s*(?:の)?\s*[:：]?\s*(?:が|は|を)?\s*(\d{1,3})/ }
+  ];
+
+  function extractByLabel(spec){
+    var rx = new RegExp(spec.re.source, 'g');
+    var out = '', last = 0, hit = false, first = null;
+    while((mm = rx.exec(s))){
+      var v = parseInt(mm[1], 10);
+      if(first === null && !isNaN(v)) first = v;
+      out += s.slice(last, mm.index) + ' ';
+      last = mm.index + mm[0].length;
+      hit = true;
+      if(rx.lastIndex === mm.index) rx.lastIndex++;
+    }
+    if(!hit) return false;
+    out += s.slice(last);
+    s = out;
+    if(res[spec.key] === null && first !== null){
+      res[spec.key] = first;
+      res.hits[spec.key] = String(first);
+    }
+    return true;
+  }
+
+  for(i = 0; i < labelPass.length; i++){ extractByLabel(labelPass[i]); }
+
+  // 数値 → ラベル の語順（「128が最高」「82が下」など）
+  var reversePass = [
+    { key:'dia', re:/(\d{1,3})\s*(?:が|は|の)?\s*(?:最低|下|拡張期|低い方)(?:血圧)?/ },
+    { key:'sys', re:/(\d{1,3})\s*(?:が|は|の)?\s*(?:最高|上|収縮期|高い方)(?:血圧)?/ },
+    { key:'pulse', re:/(\d{1,3})\s*(?:が|は|の)?\s*(?:脈拍|心拍|脈)/ }
+  ];
+  for(i = 0; i < reversePass.length; i++){ extractByLabel(reversePass[i]); }
+
+  /* --- 6) 残った数字を順番に割り当て --- */
+  var nums = (s.match(/\d{1,3}/g) || []).map(function(x){ return parseInt(x, 10); });
+  var order = ['sys', 'dia', 'pulse'].filter(function(k){ return res[k] === null; });
+  for(i = 0; i < nums.length && i < order.length; i++){
+    res[order[i]] = nums[i];
+    res.hits[order[i]] = String(nums[i]);
+  }
+
+  /* --- 7) 値のチェック --- */
+  function chk(key, low, high, name){
+    if(res[key] === null) return;
+    if(!(res[key] >= low && res[key] <= high)){
+      res.warnings.push(name + ' ' + res[key] + ' は範囲外なので使いませんでした');
+      res[key] = null;
+    }
+  }
+  chk('sys', 40, 320, '最高血圧');
+  chk('dia', 20, 220, '最低血圧');
+  chk('pulse', 20, 250, '脈拍');
+
+  if(res.sys !== null && res.dia !== null && res.sys < res.dia){
+    var t = res.sys; res.sys = res.dia; res.dia = t;
+    res.warnings.push('最高と最低が逆だったので入れ替えました');
+  }
+  if(res.sys === null) res.warnings.push('最高血圧が読み取れませんでした');
+  if(res.dia === null) res.warnings.push('最低血圧が読み取れませんでした');
+
+  return res;
+}
+
+/* ============================ 保存 ============================ */
+var state = { records: [], period: 7 };
+
+function loadState(){
+  try{
+    var raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return null;
+    var obj = JSON.parse(raw);
+    if(!obj || !Array.isArray(obj.records)) return null;
+    var recs = obj.records.filter(function(r){
+      return r && /^\d{4}-\d{2}-\d{2}$/.test(String(r.date)) &&
+        (r.slot === 'morning' || r.slot === 'night') &&
+        typeof r.sys === 'number' && typeof r.dia === 'number';
+    }).map(function(r){
+      return {
+        id: r.id || uid(), date: r.date, slot: r.slot,
+        sys: r.sys, dia: r.dia,
+        pulse: (typeof r.pulse === 'number' ? r.pulse : null),
+        sample: !!r.sample
+      };
+    });
+    return { records: recs };
+  }catch(e){ return null; }
+}
+
+function saveState(){
+  try{
+    localStorage.setItem(STORE_KEY, JSON.stringify({ v:1, savedAt:new Date().toISOString(), records:state.records }));
+    return true;
+  }catch(e){
+    toast('保存できませんでした（ブラウザの設定を確認してください）');
+    return false;
+  }
+}
+
+function sampleRecords(){
+  // [-7..0日] 朝・夜の自然なサンプル
+  var spec = [
+    [-7, 132, 84, 72, 141, 88, 70],
+    [-6, 128, 80, 68, 137, 85, 71],
+    [-5, 136, 86, 74, 143, 90, 73],
+    [-4, 130, 82, 70, 138, 86, 69],
+    [-3, 126, 79, 66, 134, 84, 68],
+    [-2, 133, 85, 72, 140, 87, 70],
+    [-1, 129, 81, 69, 136, 85, 67]
+  ];
+  var out = [];
+  var t = todayISO();
+  spec.forEach(function(row){
+    var d = addDays(t, row[0]);
+    out.push({ id:uid(), date:d, slot:'morning', sys:row[1], dia:row[2], pulse:row[3], sample:true });
+    out.push({ id:uid(), date:d, slot:'night',   sys:row[4], dia:row[5], pulse:row[6], sample:true });
+  });
+  out.push({ id:uid(), date:t, slot:'morning', sys:127, dia:80, pulse:68, sample:true });
+  return out;
+}
+
+/* ============================ DOM ============================ */
+function $(id){ return document.getElementById(id); }
+
+function toast(msg){
+  var el = $('toast');
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function(){ el.hidden = true; }, 2400);
+}
+
+function setMicStatus(msg, on){
+  var el = $('micStatus');
+  el.textContent = msg || '';
+  el.className = 'mic-status' + (on ? ' on' : '');
+}
+
+/* ============================ 記録の並び・集計 ============================ */
+function slotRank(s){ return s === 'morning' ? 0 : 1; }
+
+function sortAsc(recs){
+  return recs.slice().sort(function(a, b){
+    if(a.date !== b.date) return a.date < b.date ? -1 : 1;
+    return slotRank(a.slot) - slotRank(b.slot);
+  });
+}
+function sortDesc(recs){ return sortAsc(recs).reverse(); }
+
+function average(recs, key){
+  var vals = recs.map(function(r){ return r[key]; }).filter(function(v){ return typeof v === 'number'; });
+  if(!vals.length) return null;
+  var sum = vals.reduce(function(a, b){ return a + b; }, 0);
+  return Math.round(sum / vals.length);
+}
+
+/* ============================ グラフ描画 ============================ */
+function drawChart(svg, recs, dayCount, opt){
+  if(!svg) return;
+  opt = opt || {};
+
+  // 表示幅に合わせた座標系にする（単位≒CSSピクセル。文字がつぶれない）
+  var box = svg.parentNode;
+  var avail = (box && box.clientWidth) ? box.clientWidth : ((window.innerWidth || 360) - 60);
+  var W = opt.w || Math.max(280, Math.min(900, Math.round(avail)));
+  var fs = opt.fs || (W > 620 ? 14 : 13);
+  var H = opt.h || Math.round(Math.max(240, Math.min(340, W * 0.70)));
+  var padL = fs * 3.9, padR = fs * 3.6, padT = fs * 1.7, padB = fs * 2.9;
+
+  var today = todayISO();
+  var from = addDays(today, -(dayCount - 1));
+  var days = [];
+  for(var i = 0; i < dayCount; i++) days.push(addDays(from, i));
+
+  var byDate = {};
+  recs.forEach(function(r){
+    if(r.date < from || r.date > today) return;
+    (byDate[r.date] = byDate[r.date] || []).push(r);
+  });
+
+  var vals = [];
+  recs.forEach(function(r){
+    if(r.date < from || r.date > today) return;
+    if(r.sys) vals.push(r.sys);
+    if(r.dia) vals.push(r.dia);
+  });
+  var minV = vals.length ? Math.min.apply(null, vals) : 100;
+  var maxV = vals.length ? Math.max.apply(null, vals) : 140;
+
+  var lo = Math.floor((Math.min(minV - 10, 80)) / 10) * 10;
+  var hi = Math.ceil((Math.max(maxV + 10, 140)) / 10) * 10;
+  if(hi - lo < 60) hi = lo + 60;
+  if(lo < 20) lo = 20;
+
+  var steps = [10, 20, 25, 50];
+  var stepY = 20;
+  for(var si = 0; si < steps.length; si++){
+    stepY = steps[si];
+    if((hi - lo) / stepY <= 6) break;
+  }
+
+  var x0 = padL + fs * 0.8, x1 = W - padR - fs * 0.8;
+  function xAt(idx){
+    return x0 + (x1 - x0) * (dayCount === 1 ? 0.5 : idx / (dayCount - 1));
+  }
+  function yAt(v){
+    return padT + (H - padT - padB) * (1 - (v - lo) / (hi - lo));
+  }
+
+  var p = [];
+  p.push('<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="#ffffff"/>');
+
+  // 目盛り線とY軸ラベル
+  for(var v = lo; v <= hi; v += stepY){
+    var yy = yAt(v);
+    p.push('<line x1="' + padL.toFixed(1) + '" y1="' + yy.toFixed(1) + '" x2="' + (W - padR).toFixed(1) + '" y2="' + yy.toFixed(1) + '" stroke="#e9eef4" stroke-width="1"/>');
+    p.push('<text x="' + (padL - fs * 1.15).toFixed(1) + '" y="' + (yy + fs * 0.35).toFixed(1) + '" text-anchor="end" font-size="' + fs + '" fill="#8b98a6">' + v + '</text>');
+  }
+  p.push('<text x="' + (W - padR + 2).toFixed(1) + '" y="' + (padT - fs * 0.5).toFixed(1) + '" font-size="' + (fs * 0.8).toFixed(1) + '" fill="#a3aeba">mmHg</text>');
+
+  // 目安ライン（135 / 85）
+  [135, 85].forEach(function(g){
+    if(g < lo || g > hi) return;
+    var gy = yAt(g);
+    p.push('<line x1="' + padL.toFixed(1) + '" y1="' + gy.toFixed(1) + '" x2="' + (W - padR).toFixed(1) + '" y2="' + gy.toFixed(1) + '" stroke="#e8993f" stroke-width="1.4" stroke-dasharray="6 5" opacity="0.9"/>');
+    p.push('<text x="' + (W - padR + 3).toFixed(1) + '" y="' + (gy + fs * 0.32).toFixed(1) + '" text-anchor="start" font-size="' + (fs * 0.85).toFixed(1) + '" fill="#c9812a">' + g + '</text>');
+  });
+
+  // X軸ラベル
+  var every = dayCount <= 7 ? 1 : (dayCount <= 14 ? 2 : 5);
+  var labelIdx = [];
+  for(var li = 0; li < dayCount; li += every) labelIdx.push(li);
+  if(labelIdx[labelIdx.length - 1] !== dayCount - 1){
+    if((dayCount - 1) - labelIdx[labelIdx.length - 1] < every){
+      labelIdx[labelIdx.length - 1] = dayCount - 1;   // 最後と重ならないよう置き換え
+    } else {
+      labelIdx.push(dayCount - 1);
+    }
+  }
+  days.forEach(function(d, idx){
+    if(labelIdx.indexOf(idx) < 0) return;
+    p.push('<text x="' + xAt(idx).toFixed(1) + '" y="' + (H - padB + fs * 1.55).toFixed(1) + '" text-anchor="middle" font-size="' + (fs * 0.9).toFixed(1) + '" fill="#6b7785">' + fmtMD(d) + '</text>');
+  });
+  days.forEach(function(d, idx){
+    p.push('<line x1="' + xAt(idx).toFixed(1) + '" y1="' + (H - padB).toFixed(1) + '" x2="' + xAt(idx).toFixed(1) + '" y2="' + (H - padB + 3).toFixed(1) + '" stroke="#dfe6ee" stroke-width="1"/>');
+  });
+
+  // データ点
+  var sysPts = [], diaPts = [], conn = [], dots = [];
+  var unit = dayCount > 1 ? (x1 - x0) / (dayCount - 1) : (x1 - x0);
+
+  days.forEach(function(d, idx){
+    var list = (byDate[d] || []).slice().sort(function(a, b){ return slotRank(a.slot) - slotRank(b.slot); });
+    if(!list.length) return;
+    var xc = xAt(idx);
+    var off = list.length >= 2 ? Math.min(unit * 0.16, fs * 1.5) : 0;
+    list.forEach(function(r, k){
+      var xx = xc + (list.length >= 2 ? (k === 0 ? -off : off) : 0);
+      var ys = yAt(r.sys);
+      var yd = (r.dia ? yAt(r.dia) : ys);
+      conn.push('<line x1="' + xx.toFixed(1) + '" y1="' + ys.toFixed(1) + '" x2="' + xx.toFixed(1) + '" y2="' + yd.toFixed(1) +
+        '" stroke="' + (r.slot === 'morning' ? '#cfdbe9' : '#d9cfe9') + '" stroke-width="' + (fs * 0.42).toFixed(1) + '" stroke-linecap="round" opacity="0.85"/>');
+      sysPts.push([xx, ys]);
+      if(r.dia) diaPts.push([xx, yd]);
+      dots.push({ x:xx, y:ys, slot:r.slot, color:'#d64545' });
+      if(r.dia) dots.push({ x:xx, y:yd, slot:r.slot, color:'#2f6fd0' });
+    });
+  });
+
+  if(sysPts.length){
+    p = p.concat(conn);
+    var toPoly = function(pts){
+      return pts.map(function(q){ return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ');
+    };
+    p.push('<polyline fill="none" stroke="#d64545" stroke-width="' + (fs * 0.2).toFixed(1) + '" stroke-linejoin="round" stroke-linecap="round" points="' + toPoly(sysPts) + '"/>');
+    if(diaPts.length){
+      p.push('<polyline fill="none" stroke="#2f6fd0" stroke-width="' + (fs * 0.2).toFixed(1) + '" stroke-linejoin="round" stroke-linecap="round" points="' + toPoly(diaPts) + '"/>');
+    }
+    dots.forEach(function(dp){
+      p.push('<circle cx="' + dp.x.toFixed(1) + '" cy="' + dp.y.toFixed(1) + '" r="' + (fs * (dp.slot === 'morning' ? 0.34 : 0.3)).toFixed(1) +
+        '" fill="#ffffff" stroke="' + dp.color + '" stroke-width="' + (fs * 0.19).toFixed(1) + '"/>');
+    });
+  } else {
+    p.push('<text x="' + (W / 2) + '" y="' + (H / 2).toFixed(1) + '" text-anchor="middle" font-size="' + (fs * 1.15).toFixed(1) +
+      '" fill="#a3aeba" stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">この期間の記録はありません</text>');
+  }
+
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  svg.innerHTML = p.join('');
+}
+
+/* ============================ 画面の描画 ============================ */
+function renderStats(){
+  var asc = sortAsc(state.records);
+  var latest = asc.length ? asc[asc.length - 1] : null;
+  if(latest){
+    $('latestBP').innerHTML = latest.sys + '<span style="color:#9aa6b4;font-weight:700">/</span>' + latest.dia +
+      (latest.pulse != null ? '<span class="u">脈 ' + latest.pulse + '</span>' : '');
+    var isToday = latest.date === todayISO();
+    $('latestMeta').textContent = (isToday ? '今日 ' : fmtJa(latest.date) + '(' + weekdayJp(latest.date) + ') ') + SLOT_LABEL[latest.slot];
+  } else {
+    $('latestBP').textContent = '—';
+    $('latestMeta').textContent = 'まだ記録がありません';
+  }
+
+  var from = addDays(todayISO(), -6);
+  var week = state.records.filter(function(r){ return r.date >= from; });
+  var aS = average(week, 'sys'), aD = average(week, 'dia'), aP = average(week, 'pulse');
+  if(aS != null){
+    $('avgBP').innerHTML = aS + '<span style="color:#9aa6b4;font-weight:700">/</span>' + aD +
+      (aP != null ? '<span class="u">脈 ' + aP + '</span>' : '');
+    $('avgMeta').textContent = 'この7日間 ' + week.length + '回';
+  } else {
+    $('avgBP').textContent = '—';
+    $('avgMeta').textContent = 'この7日間の記録なし';
+  }
+}
+
+function renderChart(){
+  var from = addDays(todayISO(), -(state.period - 1));
+  var recs = state.records.filter(function(r){ return r.date >= from; });
+  drawChart($('chart'), recs, state.period);
+
+  var aS = average(recs, 'sys'), aD = average(recs, 'dia'), aP = average(recs, 'pulse');
+  var html = '';
+  if(recs.length){
+    html += '<span>最高 <b>' + (aS != null ? aS : '—') + '</b></span>' +
+            '<span>最低 <b>' + (aD != null ? aD : '—') + '</b></span>' +
+            '<span>脈拍 <b>' + (aP != null ? aP : '—') + '</b></span>' +
+            '<span style="color:#8b98a6">平均 / ' + recs.length + '回</span>';
+  }
+  $('periodStats').innerHTML = html || '';
+}
+
+function renderList(){
+  var recs = sortDesc(state.records);
+  var box = $('recList');
+  $('recCount').textContent = recs.length ? recs.length + '件' : '';
+
+  if(!recs.length){
+    box.innerHTML = '<div class="empty">まだ記録がありません。上の 🎤 から話しかけてみてください。</div>';
+    return;
+  }
+
+  var groups = [];
+  recs.forEach(function(r){
+    var g = groups[groups.length - 1];
+    if(!g || g.date !== r.date){ g = { date: r.date, items: [] }; groups.push(g); }
+    g.items.push(r);
+  });
+
+  box.innerHTML = groups.map(function(g){
+    var head = '<div class="day-head"><span class="day">' + fmtJa(g.date) + '</span>' +
+      '<span class="wd">(' + weekdayJp(g.date) + ')</span>' +
+      (g.date === todayISO() ? '<span class="today-tag">今日</span>' : '') + '</div>';
+    g.items.sort(function(a, b){ return slotRank(a.slot) - slotRank(b.slot); });
+    var rows = g.items.map(function(r){
+      return '<div class="rec-row">' +
+        '<span class="slot-badge ' + r.slot + '">' + SLOT_LABEL[r.slot] + '</span>' +
+        '<span class="rec-val"><b class="sys">' + r.sys + '</b><span class="slash">/</span><b class="dia">' + r.dia + '</b></span>' +
+        (r.pulse != null ? '<span class="rec-pulse">脈 ' + r.pulse + '</span>' : '') +
+        '<span class="rec-actions">' +
+          '<button type="button" class="icon-btn" data-act="edit" data-id="' + r.id + '">編集</button>' +
+          '<button type="button" class="icon-btn danger" data-act="del" data-id="' + r.id + '">削除</button>' +
+        '</span>' +
+      '</div>';
+    }).join('');
+    return '<div class="day-group">' + head + rows + '</div>';
+  }).join('');
+}
+
+function renderSampleBanner(){
+  var hasSample = state.records.some(function(r){ return r.sample; });
+  $('sampleBanner').hidden = !hasSample;
+}
+
+function renderAll(){
+  renderStats();
+  renderChart();
+  renderList();
+  renderSampleBanner();
+}
+
+/* ============================ 確認カード ============================ */
+var pending = null; // { mode:'new'|'edit', id, parsed }
+
+function setSlotButtons(slot){
+  var btns = document.querySelectorAll('.slot-btn');
+  for(var i = 0; i < btns.length; i++){
+    btns[i].classList.toggle('active', btns[i].getAttribute('data-slot') === slot);
+  }
+}
+
+function currentSlot(){
+  var sel = document.querySelector('.slot-btn.active');
+  return sel ? sel.getAttribute('data-slot') : defaultSlot();
+}
+
+function showConfirm(p, mode, id){
+  pending = { mode: mode || 'new', id: id || null, parsed: p };
+  $('confirmTitle').textContent = (mode === 'edit') ? '記録を修正' : 'この内容で記録しますか？';
+  $('confirmRaw').textContent = p.text ? ('「' + p.text + '」') : '';
+  $('fDate').value = p.date;
+  setSlotButtons(p.slot || defaultSlot());
+  $('fSys').value = (p.sys == null ? '' : p.sys);
+  $('fDia').value = (p.dia == null ? '' : p.dia);
+  $('fPulse').value = (p.pulse == null ? '' : p.pulse);
+  $('confirmWarn').innerHTML = (p.warnings || []).map(function(w){ return '・' + w; }).join('<br>');
+  $('saveBtn').textContent = (mode === 'edit') ? '保存する' : '記録する';
+  $('confirmCard').hidden = false;
+  if($('confirmCard').scrollIntoView){ $('confirmCard').scrollIntoView({ behavior:'smooth', block:'center' }); }
+}
+
+function hideConfirm(){
+  pending = null;
+  $('confirmCard').hidden = true;
+}
+
+function handleParse(text){
+  var p = parseBP(text);
+  var problems = (p.sys === null || p.dia === null);
+  showConfirm(p, 'new', null);
+  if(problems){ setMicStatus('うまく読み取れない部分があります。下の欄で直してください。', true); }
+  else { setMicStatus(''); }
+  return p;
+}
+
+function saveFromForm(){
+  var date = $('fDate').value;
+  var slot = currentSlot();
+  var sys = parseInt($('fSys').value, 10);
+  var dia = parseInt($('fDia').value, 10);
+  var pulseRaw = $('fPulse').value.trim();
+  var pulse = pulseRaw === '' ? null : parseInt(pulseRaw, 10);
+
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ toast('日付を入れてください'); return; }
+  if(isNaN(sys) || isNaN(dia)){ toast('最高と最低を入れてください'); return; }
+  if(sys <= dia){ toast('最高が最低より小さくなっています'); return; }
+
+  if(pending && pending.mode === 'edit' && pending.id){
+    var idx = -1;
+    for(var i = 0; i < state.records.length; i++){
+      if(state.records[i].id === pending.id){ idx = i; break; }
+    }
+    if(idx >= 0){
+      var target = state.records[idx];
+      // 日付・時間帯が他の記録とぶつかる場合は、その記録を消してから更新
+      state.records = state.records.filter(function(r){
+        return r.id === target.id || !(r.date === date && r.slot === slot);
+      });
+      for(var j = 0; j < state.records.length; j++){
+        if(state.records[j].id === target.id){
+          state.records[j].date = date;
+          state.records[j].slot = slot;
+          state.records[j].sys = sys;
+          state.records[j].dia = dia;
+          state.records[j].pulse = pulse;
+          state.records[j].sample = false;
+        }
+      }
+      saveState();
+      hideConfirm();
+      renderAll();
+      toast('修正しました');
+      return;
+    }
+  }
+
+  var dup = null;
+  for(var k = 0; k < state.records.length; k++){
+    if(state.records[k].date === date && state.records[k].slot === slot){ dup = state.records[k]; break; }
+  }
+  if(dup){
+    dup.sys = sys; dup.dia = dia; dup.pulse = pulse; dup.sample = false;
+    saveState();
+    hideConfirm();
+    renderAll();
+    toast('同じ日・時間帯の記録を更新しました');
+  } else {
+    state.records.push({ id: uid(), date: date, slot: slot, sys: sys, dia: dia, pulse: pulse, sample: false });
+    saveState();
+    hideConfirm();
+    renderAll();
+    toast('記録しました');
+  }
+}
+
+/* ============================ 音声入力 ============================ */
+var recog = null, listening = false, micTimer = null;
+
+function resetMicButton(){
+  listening = false;
+  clearTimeout(micTimer);
+  $('micBtn').classList.remove('listening');
+  $('micBtn').textContent = '🎤 声で記録する';
+}
+
+function startMic(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    setMicStatus('このブラウザはマイク入力に未対応です。下の入力欄のキーボード 🎤 で話してください。', true);
+    return;
+  }
+  if(listening && recog){ try{ recog.stop(); }catch(e){} return; }
+
+  try{ recog = new SR(); }catch(e){
+    setMicStatus('マイクを開始できませんでした。キーボードの 🎤 をお使いください。', true);
+    return;
+  }
+
+  // 反応が返ってこないブラウザでも「何も起きない」状態にしない
+  setMicStatus('マイクを準備しています…', true);
+  clearTimeout(micTimer);
+  micTimer = setTimeout(function(){
+    if(!listening){
+      setMicStatus('マイクが反応しません。キーボードの 🎤 で話してください。', true);
+      try{ if(recog) recog.abort(); }catch(e){}
+      resetMicButton();
+    }
+  }, 5000);
+  recog.lang = 'ja-JP';
+  recog.interimResults = true;
+  recog.continuous = false;
+  recog.maxAlternatives = 1;
+
+  recog.onstart = function(){
+    listening = true;
+    clearTimeout(micTimer);
+    $('micBtn').classList.add('listening');
+    $('micBtn').textContent = '■ 停止して記録';
+    setMicStatus('聞いています… 話してください', true);
+  };
+  recog.onresult = function(ev){
+    var txt = '';
+    var finalTxt = '';
+    for(var i = ev.resultIndex; i < ev.results.length; i++){
+      txt += ev.results[i][0].transcript;
+      if(ev.results[i].isFinal) finalTxt += ev.results[i][0].transcript;
+    }
+    $('freeInput').value = txt;
+    if(finalTxt){
+      setMicStatus('「' + finalTxt + '」と聞こえました', false);
+      handleParse(finalTxt);
+    } else {
+      setMicStatus('「' + txt + '」…', true);
+    }
+  };
+  recog.onerror = function(ev){
+    var code = ev && ev.error;
+    var msg = 'マイクが使えませんでした。キーボードの 🎤 をお使いください。';
+    if(code === 'not-allowed' || code === 'service-not-allowed'){
+      msg = 'マイクの使用が許可されていません。Safariの設定か、キーボードの 🎤 をお使いください。';
+    } else if(code === 'no-speech'){
+      msg = '声が聞こえませんでした。もう一度お試しください。';
+    } else if(code === 'network'){
+      msg = '音声認識にネットワークが必要です。キーボードの 🎤 もお使いいただけます。';
+    }
+    setMicStatus(msg, true);
+  };
+  recog.onend = function(){ resetMicButton(); };
+  recog.onspeechend = function(){ clearTimeout(micTimer); };
+
+  try{ recog.start(); }catch(e){
+    setMicStatus('マイクを開始できませんでした。キーボードの 🎤 をお使いください。', true);
+  }
+}
+
+/* ============================ 病院で見せる画面 ============================ */
+function renderHospital(){
+  var today = todayISO();
+  var from = addDays(today, -13);
+  var recs = state.records.filter(function(r){ return r.date >= from && r.date <= today; });
+
+  $('hospRange').textContent = fmtJa(from) + ' 〜 ' + fmtJa(today) + '（14日間）';
+
+  var aS = average(recs, 'sys'), aD = average(recs, 'dia'), aP = average(recs, 'pulse');
+  $('hospSummary').innerHTML =
+    '<span>平均 <b>' + (aS != null ? aS : '—') + '</b> / <b>' + (aD != null ? aD : '—') + '</b> mmHg</span>' +
+    '<span>脈拍 平均 <b>' + (aP != null ? aP : '—') + '</b></span>' +
+    '<span>測定 <b>' + recs.length + '</b> 回</span>';
+
+  drawChart($('hospChart'), recs, 14, { fs: 13.5 });
+
+  var byDate = {};
+  recs.forEach(function(r){ (byDate[r.date] = byDate[r.date] || []).push(r); });
+  var dates = Object.keys(byDate).sort().reverse();
+
+  var html = '<thead><tr><th>日付</th><th>朝（上 / 下）</th><th>夜（上 / 下）</th></tr></thead><tbody>';
+  if(!dates.length){
+    html += '<tr><td colspan="3" class="none">この14日間の記録はありません</td></tr>';
+  }
+  dates.forEach(function(d){
+    var m = null, n = null;
+    byDate[d].forEach(function(r){ if(r.slot === 'morning') m = r; else n = r; });
+    function cell(r){
+      if(!r) return '<td class="none">—</td>';
+      return '<td><div class="v"><span class="s">' + r.sys + '</span><span class="sep">/</span><span class="dd">' + r.dia + '</span></div>' +
+        '<div class="p">' + (r.pulse != null ? '脈 ' + r.pulse : '脈 —') + '</div></td>';
+    }
+    html += '<tr><td class="d">' + fmtMD(d) + '（' + weekdayJp(d) + '）</td>' + cell(m) + cell(n) + '</tr>';
+  });
+  html += '</tbody>';
+  $('hospTable').innerHTML = html;
+}
+
+function openHospital(){
+  $('hospital').hidden = false;      // 幅を測れるように先に表示する
+  document.body.style.overflow = 'hidden';
+  $('hospital').scrollTop = 0;
+  renderHospital();
+}
+function closeHospital(){
+  $('hospital').hidden = true;
+  document.body.style.overflow = '';
+}
+
+/* ============================ CSV ============================ */
+function exportCsv(){
+  var rows = [['日付', '曜日', '時間帯', '最高血圧', '最低血圧', '脈拍']];
+  sortAsc(state.records).forEach(function(r){
+    rows.push([r.date, weekdayJp(r.date), SLOT_LABEL[r.slot], r.sys, r.dia, (r.pulse != null ? r.pulse : '')]);
+  });
+  var csv = '\uFEFF' + rows.map(function(row){ return row.join(','); }).join('\r\n');
+  var blob = new Blob([csv], { type:'text/csv;charset=utf-8;' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = '血圧記録_' + todayISO() + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  toast('CSVを書き出しました');
+}
+
+/* ============================ 初期化・イベント ============================ */
+function storageAvailable(){
+  try{
+    var k = '__bp_test__';
+    localStorage.setItem(k, '1');
+    localStorage.removeItem(k);
+    return true;
+  }catch(e){ return false; }
+}
+
+function init(){
+  state.storageOk = storageAvailable();
+  if(!state.storageOk){ $('storageWarn').hidden = false; }
+  var loaded = loadState();
+  if(loaded){
+    state.records = loaded.records;
+  } else {
+    state.records = sampleRecords();
+    saveState();
+  }
+  renderAll();
+
+  // マイク
+  $('micBtn').addEventListener('click', startMic);
+
+  // 入力欄 → 解析
+  $('parseBtn').addEventListener('click', function(){
+    var t = $('freeInput').value;
+    if(!t.trim()){ toast('内容を入力してください'); return; }
+    handleParse(t);
+  });
+  $('freeInput').addEventListener('keydown', function(ev){
+    if(ev.key === 'Enter'){
+      ev.preventDefault();
+      var t = $('freeInput').value;
+      if(t.trim()) handleParse(t);
+    }
+  });
+
+  // 確認カード
+  $('saveBtn').addEventListener('click', saveFromForm);
+  $('cancelBtn').addEventListener('click', function(){ hideConfirm(); setMicStatus(''); });
+
+  var slotBtns = document.querySelectorAll('.slot-btn');
+  for(var i = 0; i < slotBtns.length; i++){
+    slotBtns[i].addEventListener('click', function(){
+      setSlotButtons(this.getAttribute('data-slot'));
+    });
+  }
+
+  // 期間タブ
+  var tabs = document.querySelectorAll('#periodTabs .tab');
+  for(var j = 0; j < tabs.length; j++){
+    tabs[j].addEventListener('click', function(){
+      state.period = parseInt(this.getAttribute('data-days'), 10);
+      for(var k = 0; k < tabs.length; k++) tabs[k].classList.remove('active');
+      this.classList.add('active');
+      renderChart();
+    });
+  }
+
+  // 一覧の編集・削除
+  $('recList').addEventListener('click', function(ev){
+    var btn = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+    if(!btn) return;
+    var id = btn.getAttribute('data-id');
+    var rec = null;
+    for(var n = 0; n < state.records.length; n++){
+      if(state.records[n].id === id){ rec = state.records[n]; break; }
+    }
+    if(!rec) return;
+    if(btn.getAttribute('data-act') === 'edit'){
+      showConfirm({ date: rec.date, slot: rec.slot, sys: rec.sys, dia: rec.dia, pulse: rec.pulse, warnings: [], text: '' }, 'edit', rec.id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      if(window.confirm(fmtJa(rec.date) + ' ' + SLOT_LABEL[rec.slot] + ' ' + rec.sys + '/' + rec.dia + ' を削除しますか？')){
+        state.records = state.records.filter(function(r){ return r.id !== id; });
+        saveState();
+        renderAll();
+        toast('削除しました');
+      }
+    }
+  });
+
+  // サンプル削除
+  $('clearSampleBtn').addEventListener('click', function(){
+    if(!window.confirm('サンプルデータを削除して、自分の記録を始めます。よろしいですか？')) return;
+    state.records = state.records.filter(function(r){ return !r.sample; });
+    saveState();
+    renderAll();
+    toast('サンプルを削除しました。自分の記録を始めましょう');
+  });
+
+  // CSV
+  $('csvBtn').addEventListener('click', exportCsv);
+
+  // 病院画面
+  $('navHospital').addEventListener('click', openHospital);
+  $('closeHosp').addEventListener('click', closeHospital);
+  $('printBtn').addEventListener('click', function(){ window.print(); });
+
+  // 下部ナビ：声で記録
+  $('navRecord').addEventListener('click', function(){
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    startMic();
+  });
+
+  // 画面の向きが変わったらグラフを描き直す
+  var resizeTimer = null;
+  window.addEventListener('resize', function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){
+      renderChart();
+      if(!$('hospital').hidden) renderHospital();
+    }, 200);
+  });
+
+  // Escで病院画面を閉じる（PC用）
+  document.addEventListener('keydown', function(ev){
+    if(ev.key === 'Escape' && !$('hospital').hidden) closeHospital();
+  });
+}
+
+// テスト・デバッグ用に公開
+window.BPMemo = {
+  parse: parseBP,
+  state: state,
+  sample: sampleRecords,
+  drawChart: drawChart,
+  renderAll: renderAll,
+  saveState: saveState,
+  loadState: loadState,
+  STORE_KEY: STORE_KEY
+};
+
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
+
+})();
+</script>
+</body>
+</html>
