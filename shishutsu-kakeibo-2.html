@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="支出部 家計簿">
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#edf4ec">
-<meta name="description" content="白ゆり家計簿の〈支出部〉。①〜⑭の毎月の入力、1年の見比べ（2025年実績つき）、公共料金くらべ（自動計算）。入力した数字はこの端末の中だけに保存されます。">
+<meta name="description" content="白ゆり家計簿の〈支出部〉。①〜⑭の毎月の入力、1年の見比べ（2025年実績・2026年参考値つき）、公共料金くらべ（自動計算）。入力した数字はこの端末の中だけに保存されます。">
 <title>白ゆり家計簿〈支出部〉｜毎月の入力と1年まとめ（自動計算）</title>
 <style>
   :root{
@@ -42,7 +42,7 @@
     -webkit-font-smoothing:antialiased;
   }
   @media (min-width:700px){ body{ font-size:20px; } }
-  body[data-tab="summary"], body[data-tab="utility"]{ padding-bottom:calc(44px + env(safe-area-inset-bottom)); }
+  body[data-tab="summary"], body[data-tab="utility"], body[data-tab="income"]{ padding-bottom:calc(44px + env(safe-area-inset-bottom)); }
   body.typing{ padding-bottom:calc(44px + env(safe-area-inset-bottom)); }
   body.typing .bottom-nav{ display:none; }
   body.modal-open{ overflow:hidden; }
@@ -204,6 +204,7 @@
   .memo-line{ margin:6px 0; font-size:17px; line-height:1.55; }
   .memo-line strong{ color:#2f5a3c; }
   .memo-none{ margin:6px 0 4px; font-size:16px; font-weight:600; color:#5b7362; }
+  .memo-src{ font-size:13.5px; font-weight:600; color:#5b7362; }
 
   /* ---------- 支出部 入力の追加スタイル ---------- */
   .item-row{ display:block; padding:10px 0; cursor:default; }
@@ -347,6 +348,77 @@
   .btn-print:active, .btn-clear:active{ transform:scale(.99); }
   .actions-note{ margin:10px 2px 0; font-size:14.5px; color:#5d7062; line-height:1.6; }
 
+  /* ---------- 2026年 手書き年間表の参考値カード ---------- */
+  .ref-card{
+    margin:10px 0 4px; padding:12px 16px 14px; border-radius:16px;
+    background:#f6fbf6; border:1.5px solid #b9d6bd; color:#254a33;
+  }
+  .ref-card-title{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:18px; font-weight:900; color:var(--green-deep); letter-spacing:.02em; }
+  .ref-pill{ display:inline-block; font-size:12.5px; font-weight:800; color:#fff; background:var(--green); border-radius:999px; padding:2px 10px; letter-spacing:.02em; }
+  .ref-card-lead{ margin:6px 0 0; font-size:15.5px; font-weight:600; line-height:1.55; color:#35513d; }
+  .ref-card-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0 2px; }
+  @media (max-width:560px){ .ref-card-grid{ grid-template-columns:1fr; } }
+  .ref-card-cell{ background:#fff; border:1px solid #cfe0d1; border-radius:12px; padding:8px 12px; min-width:0; }
+  .ref-card-cell span{ display:block; font-size:13px; font-weight:700; color:#4c6254; line-height:1.4; }
+  .ref-card-cell strong{ display:block; font-size:clamp(20px, 3.4vw, 26px); font-weight:900; color:#1d3b27; line-height:1.35; font-variant-numeric:tabular-nums; }
+  .ref-card-cell strong.ref-memo{ font-size:19px; }
+  .ref-card-note{ margin:8px 2px 0; font-size:14px; font-weight:600; color:#4c6254; line-height:1.55; }
+  .ref-card-status{ margin:6px 2px 0; font-size:14.5px; font-weight:700; color:#2f5a3c; line-height:1.55; }
+  .ref-card-btn{
+    display:block; width:100%; min-height:50px; margin-top:10px; border-radius:13px;
+    border:2px solid var(--green); background:#fff; color:var(--green-deep);
+    font-size:17px; font-weight:800; cursor:pointer;
+  }
+  .ref-card-btn:active{ transform:scale(.98); }
+
+  /* ---------- 2025年と2026年の年間くらべ ---------- */
+  .yc-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:8px 0 4px; }
+  @media (max-width:560px){ .yc-grid{ grid-template-columns:1fr; } }
+  .yc-box{ background:#f6faf6; border:1.5px solid #cfe0d1; border-radius:14px; padding:11px 14px 12px; min-width:0; }
+  .yc-box.current{ background:#eef6ee; border-color:#a9c9ae; }
+  .yc-year{ font-size:17px; font-weight:800; color:#2f5a3c; line-height:1.4; }
+  .yc-year span{ margin-left:8px; font-size:13.5px; font-weight:700; color:#5b7362; }
+  .yc-amount{ font-size:clamp(24px, 4.4vw, 32px); font-weight:900; color:#1d3b27; line-height:1.35; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .yc-sub{ font-size:13.5px; font-weight:700; color:#5b7362; line-height:1.45; }
+  .yc-diff{ margin:8px 2px 0; font-size:17px; font-weight:800; color:#2f5a3c; line-height:1.55; }
+  .yc-diff strong{ font-weight:900; color:#1d3b27; }
+  .yc-diff.up strong{ color:#a2481f; }
+  .yc-diff.down strong{ color:#2f6b40; }
+
+  /* ---------- 収入の部 ---------- */
+  .tabs.four .tab{ font-size:16px; letter-spacing:0; padding:4px 2px; }
+  @media (max-width:480px){ .tabs.four .tab{ font-size:13.5px; } }
+  .inc-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); }
+  .inc-row:last-child{ border-bottom:none; }
+  .inc-row-main{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .inc-date-in{ flex:none; width:88px; height:44px; padding:0 6px; border:1.5px solid #d3e2d5; border-radius:10px; background:#fbfdfb; font:inherit; font-size:16px; font-weight:700; color:#22332a; text-align:center; }
+  .inc-name{ font-size:17px; font-weight:700; color:#1f2821; line-height:1.35; }
+  .inc-name-in{ flex:1 1 120px; min-width:0; height:44px; padding:0 10px; border:1.5px solid #d3e2d5; border-radius:10px; background:#fbfdfb; font:inherit; font-size:16px; font-weight:700; color:#22332a; }
+  .inc-date-in:focus, .inc-name-in:focus{ outline:none; border-color:var(--green); background:#fff; box-shadow:0 0 0 3px rgba(79,125,91,.13); }
+  .inc-row .amount{ flex:0 0 200px; min-width:150px; max-width:210px; height:50px; }
+  .inc-row .amount input{ font-size:23px; }
+  @media (max-width:560px){
+    .inc-row{ flex-wrap:wrap; }
+    .inc-row-main{ flex:1 1 100%; }
+    .inc-row .amount{ flex:1 1 100%; max-width:none; }
+  }
+  .inc-add-btn{ display:block; width:100%; min-height:48px; margin-top:8px; border-radius:12px; border:2px dashed #9dbfa4; background:#fff; color:var(--green-deep); font-size:16px; font-weight:800; cursor:pointer; }
+  .inc-add-btn:active{ transform:scale(.98); }
+
+  /* ---------- 収支サマリーカード ---------- */
+  .bal-grid{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:8px 0 4px; }
+  @media (max-width:560px){ .bal-grid{ grid-template-columns:1fr; } }
+  .bal-box{ background:#f6faf6; border:1.5px solid #cfe0d1; border-radius:14px; padding:10px 12px 12px; min-width:0; }
+  .bal-box.in{ background:#eef6ee; border-color:#a9c9ae; }
+  .bal-box.net{ background:#f2f8f2; border-color:#8db697; }
+  .bal-label{ font-size:15px; font-weight:800; color:#2f5a3c; line-height:1.4; }
+  .bal-value{ font-size:clamp(21px, 3.6vw, 28px); font-weight:900; color:#1d3b27; line-height:1.35; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .bal-value.plus{ color:#1f6b3a; }
+  .bal-value.minus{ color:var(--danger); }
+  .bal-sub{ font-size:13px; font-weight:700; color:#5b7362; line-height:1.45; }
+  .bal-note{ margin:8px 2px 0; font-size:14.5px; font-weight:600; color:#4c6254; line-height:1.55; }
+  .sum-label .opt{ margin-left:4px; font-size:12px; padding:0 8px; white-space:nowrap; vertical-align:1px; }
+
   /* ---------- つかいかた ---------- */
   .guide{ margin:18px 0 8px; padding:0; overflow:hidden; }
   .guide summary{
@@ -483,7 +555,7 @@
       </svg>
       <div class="titles">
         <h1>白ゆり家計簿〈支出部〉</h1>
-        <p class="sub">毎月の入力・1年の見比べ・公共料金くらべ（自動計算）</p>
+        <p class="sub">毎月の入力・1年の見比べ・公共料金くらべ・収入の部（自動計算）</p>
       </div>
     </div>
     <div class="years" role="group" aria-label="年をえらぶ">
@@ -503,10 +575,11 @@
 
   <div class="tabbar">
     <div class="wrap">
-      <div class="tabs" role="tablist" aria-label="画面の切りかえ">
+      <div class="tabs four" role="tablist" aria-label="画面の切りかえ">
         <button type="button" class="tab" id="tabInput" role="tab" aria-selected="true" aria-controls="viewInput">月ごとの入力</button>
         <button type="button" class="tab" id="tabSummary" role="tab" aria-selected="false" aria-controls="viewSummary">1年まとめ（見比べ）</button>
         <button type="button" class="tab" id="tabUtility" role="tab" aria-selected="false" aria-controls="viewUtility">公共料金くらべ</button>
+        <button type="button" class="tab" id="tabIncome" role="tab" aria-selected="false" aria-controls="viewIncome">収入の部</button>
       </div>
     </div>
   </div>
@@ -514,6 +587,17 @@
   <main>
     <section id="viewInput" class="wrap" role="tabpanel" aria-labelledby="tabInput">
       <p class="warn-banner" id="ref2025Banner" hidden>2025年（令和7年）は、手書きの家計簿（写真）の実績（年額・1年分の合計）だけが入っています。月別の数字はありません。「1年まとめ（見比べ）」で見られます。</p>
+      <div class="ref-card" id="ref2026Card" hidden>
+        <div class="ref-card-title"><span class="ref-pill">手書き年間表</span>2026年（令和8年）の参考値</div>
+        <p class="ref-card-lead">2026年の手書き年間表に書かれていた金額を、参考値として入れています。月ごとの入力欄は空けてあるので、必要な月だけ数字を入れられます。</p>
+        <div class="ref-card-grid">
+          <div class="ref-card-cell"><span id="ref2026TotalLabel">参考合計（入力済み11項目）</span><strong id="ref2026Total">¥0</strong></div>
+          <div class="ref-card-cell"><span>メモ ⑫ 現金（和江預）</span><strong class="ref-memo" id="ref2026Memo"></strong></div>
+        </div>
+        <p class="ref-card-note">空欄だった項目：⑨ 医療費・⑬ 家計費（概算）×12・⑭ 保険・墓地管理（⑬には「約300万×0.12＝36万」のメモだけあります）。⑥セゾンの内訳（光熱費・水道・電話・NHK）と⑭の内訳は、手書きの年間表には書かれていません。</p>
+        <p class="ref-card-status" id="ref2026Status"></p>
+        <button type="button" class="ref-card-btn" id="btnGo2026Summary">1年まとめ（見比べ）で 2025年と見る →</button>
+      </div>
       <div id="inputBody">
         <div class="month-grid" id="monthGrid" role="group" aria-label="月をえらぶ"></div>
         <div class="month-head">
@@ -527,7 +611,7 @@
     <section id="viewSummary" class="wrap" role="tabpanel" aria-labelledby="tabSummary" hidden>
       <div class="sum-cards">
         <div class="sum-card exp">
-          <div class="sum-label">〈支出部〉年間合計</div>
+          <div class="sum-label">〈支出部〉年間合計<span class="opt" id="sumRefTag" hidden>参考値</span></div>
           <div class="sum-value" id="sumTotal">¥0</div>
         </div>
         <div class="sum-card">
@@ -541,6 +625,45 @@
       </div>
       <p class="avg-note" id="summaryNote"></p>
 
+      <div class="card balance-card" id="balanceCard">
+        <h3 class="card-title"><span id="balanceTitle">2026年の年間収支（収入 − 支出）</span><span class="opt" id="balanceTag" hidden>参考</span></h3>
+        <div class="bal-grid">
+          <div class="bal-box in">
+            <div class="bal-label">収入合計</div>
+            <div class="bal-value" id="balIncome">—</div>
+            <div class="bal-sub" id="balIncomeSub">収入の部より</div>
+          </div>
+          <div class="bal-box">
+            <div class="bal-label">− 支出合計</div>
+            <div class="bal-value" id="balExpense">—</div>
+            <div class="bal-sub" id="balExpenseSub"></div>
+          </div>
+          <div class="bal-box net">
+            <div class="bal-label">＝ 差引</div>
+            <div class="bal-value" id="balNet">—</div>
+            <div class="bal-sub" id="balNetSub"></div>
+          </div>
+        </div>
+        <p class="bal-note" id="balNote"></p>
+      </div>
+
+      <div class="card year-compare-card" id="yearCompareCard">
+        <h3 class="card-title">2025年と2026年の年間くらべ</h3>
+        <div class="yc-grid">
+          <div class="yc-box">
+            <div class="yc-year">2025年<span>令和7年</span></div>
+            <div class="yc-amount" id="yc2025">¥0</div>
+            <div class="yc-sub" id="yc2025Sub">手書き年間表の実績</div>
+          </div>
+          <div class="yc-box current">
+            <div class="yc-year">2026年<span>令和8年</span></div>
+            <div class="yc-amount" id="yc2026">¥0</div>
+            <div class="yc-sub" id="yc2026Sub">手書き年間表の参考値</div>
+          </div>
+        </div>
+        <p class="yc-diff" id="ycDiff"></p>
+      </div>
+
       <div class="card table-card">
         <h3 class="card-title">1年まとめ（見比べ）<span class="scroll-hint">← 横にスクロールできます →</span></h3>
         <div class="table-wrap">
@@ -549,7 +672,7 @@
       </div>
 
       <div class="card memo-card">
-        <h3 class="card-title">メモ<span class="opt">入力した月のメモ</span></h3>
+        <h3 class="card-title">メモ<span class="opt" id="memoOpt">入力した月のメモ</span></h3>
         <div id="memoList"></div>
       </div>
 
@@ -557,7 +680,7 @@
         <button type="button" class="btn-print" id="btnPrint">印刷する（A4横・1年まとめ）</button>
         <button type="button" class="btn-clear" id="btnClear">この年の〈支出部〉の数字を消す（2026年）</button>
       </div>
-      <p class="actions-note">「印刷する」は、〈支出部〉の①〜⑭（内訳もふくむ）の1〜12月・年間合計・2025年実績・2025年比を、A4横の紙に1ページで印刷します。<br>「消す」は2回たずねてから実行します。消した数字は元に戻せません。</p>
+      <p class="actions-note">「印刷する」は、〈支出部〉の①〜⑭（内訳もふくむ）の1〜12月・年間合計・2025年実績・2025年比を、A4横の紙に1ページで印刷します。<br>「消す」は、月ごとに入力した数字を消します（手書きの年間表の参考値は消えません）。2回たずねてから実行します。消した数字は元に戻せません。</p>
     </section>
 
     <section id="viewUtility" class="wrap" role="tabpanel" aria-labelledby="tabUtility" hidden>
@@ -596,18 +719,58 @@
       <p class="actions-note">光熱費・水道・電話・NHK・内訳合計・⑥セゾン本体・本体との差を、1月〜12月・年間合計・月平均・2025年実績・2025年比で見比べます。黄色のマスが、その行でいちばん高い月です。</p>
     </section>
 
+    <section id="viewIncome" class="wrap" role="tabpanel" aria-labelledby="tabIncome" hidden>
+      <div class="sum-cards">
+        <div class="sum-card exp">
+          <div class="sum-label">① 年金合計（基礎年金・共済年金）</div>
+          <div class="sum-value" id="incTotalNenkin">¥0</div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-label">② その他合計</div>
+          <div class="sum-value" id="incTotalOther">¥0</div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-label">年間収入合計（①＋②）</div>
+          <div class="sum-value" id="incTotal">¥0</div>
+        </div>
+      </div>
+      <p class="avg-note" id="incNote"></p>
+
+      <div class="card" id="incNenkinCard">
+        <h3 class="card-title">① 基礎年金・共済年金<span class="opt">年6回</span></h3>
+        <div id="incNenkinRows"></div>
+        <div class="row calc"><span class="row-label">① 合計</span><output class="calc-value" id="outIncNenkin">¥0</output></div>
+      </div>
+
+      <div class="card" id="incOtherCard">
+        <h3 class="card-title">② その他の収入</h3>
+        <div id="incOtherRows"></div>
+        <button type="button" class="inc-add-btn" id="incAddOther">＋ その他の収入を1行ふやす</button>
+        <div class="row calc"><span class="row-label">② 合計</span><output class="calc-value" id="outIncOther">¥0</output></div>
+      </div>
+
+      <section class="card totals-card" aria-label="自動で計算された収入合計">
+        <div class="big-row">
+          <span class="big-label">収入合計<small>（①＋②）</small></span>
+          <output class="big-value" id="outIncTotal">¥0</output>
+        </div>
+      </section>
+    </section>
+
     <div class="wrap">
       <details class="guide card">
         <summary><span>つかいかた <span class="gsmall">（タップで開きます）</span></span></summary>
         <div class="guide-body">
           <ol>
-            <li>いちばん上の「年」から、書きこみたい年（2026年・2027年）をえらびます。2025年は去年の実績（参考）です。</li>
+            <li>いちばん上の「年」から、書きこみたい年（2026年・2027年）をえらびます。2025年は去年の実績、2026年は手書きの年間表の金額（参考値）が入っています。</li>
+            <li>2026年は、手書きの年間表に書かれていた金額（参考値）が最初から入っています。月ごとの入力を入れると、そちらの数字が「1年まとめ」で使われます。</li>
             <li>「月ごとの入力」で、書きこみたい月のボタン（1月〜12月）をおします。</li>
             <li>①〜⑭の金額のところをタップして、数字を入れます。入れた数字は、その場で自動で保存されます。それぞれの行の下にメモ（任意）も書けます（⑩交際費など）。</li>
             <li>⑥セゾン（公共料金）は、内訳の4つ（光熱費・水道・電話・NHK）も入れます。内訳合計と、⑥本体との差が自動で出ます。</li>
             <li>⑭保険・墓地管理は、内訳の4つを入れると、その合計が⑭の合計になります。自分で⑭の合計を入れたいときは「⑭の合計を自分で入力する」にチェックします。</li>
-            <li>「1年まとめ（見比べ）」では、①〜⑭と内訳を、1月〜12月・年間合計・2025年実績・2025年比で横に並べて見くらべられます。「印刷する」でA4横1枚に印刷できます。</li>
+            <li>「1年まとめ（見比べ）」では、①〜⑭と内訳を、1月〜12月・年間合計・2025年実績・2025年比で横に並べて見くらべられます。いちばん上の「年間収支」には、収入合計 − 支出合計 ＝ 差引 が出ます。「印刷する」でA4横1枚に印刷できます。</li>
             <li>「公共料金くらべ」では、光熱費・水道・電話・NHK・⑥セゾン本体・本体との差だけを大きく見くらべられます。いちばん高い月は黄色、金額が大きい月ほど色が濃くなります。</li>
+            <li>「収入の部」では、2026年度の手書きの収入表の金額（基礎年金・共済年金6回、その他の収入4件）が入っています。金額・日付・内容はタップして直せます。①合計・②合計・収入合計は自動で計算されます。</li>
             <li>1年分の数字を消すときは、「1年まとめ（見比べ）」の下にある「この年の〈支出部〉の数字を消す」をおします（2回たずねます）。</li>
           </ol>
           <h4>たいせつなこと</h4>
@@ -660,6 +823,10 @@
   var DATA_KEY = 'shishutsu_kakeibo_v1';
   var UI_KEY = 'shishutsu_kakeibo_ui_v1';
   var DEFAULT_YEAR = 2026;
+  var INCOME_KEY = 'shishutsu_kakeibo_income_v1';
+  var INC_NENKIN_ROWS = 6;
+  var INC_OTHER_MIN_ROWS = 4;
+  var INC_OTHER_MAX_ROWS = 10;
 
   var NUMS = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬','⑭'];
   var ITEMS = [
@@ -705,6 +872,40 @@
     hoken: { jishin: 6825, kazai: 8400, bochi: 8400, aflac: 4675 },
     memos: { kosai: '松田 355,000 ／ 弘子 200,000' },
     hokenManual: false
+  };
+
+  /* 2026年（令和8年）の参考値：手書きの家計簿（写真 IMG_5619）の年間表の確定値（年額のみ・入力済み11項目） */
+  var REF_2026 = {
+    items: {
+      shakai: 446600, coop: 163765, kokoro: 117329, holos: 92322, jcb: 537616,
+      sezon: 247616, kanri: 486840, fordays: 128840, iryo: 0, kosai: 490000,
+      keiai: 7800, genkin: 520000, kakeihi: 0, hokenbochi: 0
+    },
+    sezon: { netsu: 0, suido: 0, denwa: 0, nhk: 0 },
+    hoken: { jishin: 0, kazai: 0, bochi: 0, aflac: 0 },
+    memos: { genkin: '掃除機 7万 ／ 法事 9万', kakeihi: '約300万×0.12＝36万（参考メモ・金額欄は空欄）' },
+    hokenManual: false
+  };
+  var ANNUAL_REFS = { '2025': REF_2025, '2026': REF_2026 };
+
+  /* 2026年度（令和8年度）の収入：手書きの収入表（写真 IMG_5620）の確定値 */
+  var INCOME_DEFAULT = {
+    '2026': {
+      nenkin: [
+        { date: '2/13', amount: 415741 },
+        { date: '4/15', amount: 424928 },
+        { date: '6/15', amount: 434064 },
+        { date: '8/14', amount: 426967 },
+        { date: '10/15', amount: 420767 },
+        { date: '12/15', amount: 421167 }
+      ],
+      other: [
+        { date: '4/4', name: '第一フロンティア（生保・外貨）', amount: 397028 },
+        { date: '4/20頃', name: '第一フロンティア（生保・外貨）', amount: 176063 },
+        { date: '1/4', name: '第一フロンティア（円建）', amount: 82000 },
+        { date: '', name: '選べる安心信託', amount: 1200000 }
+      ]
+    }
   };
 
   function $(id) { return document.getElementById(id); }
@@ -773,11 +974,14 @@
     };
   }
   var REF_CALC = calcMonth(REF_2025);
+  var REF_CALC_2026 = calcMonth(REF_2026);
+  var ANNUAL_REF_CALCS = { '2025': REF_CALC, '2026': REF_CALC_2026 };
 
   /* ---------- 状態 ---------- */
   var nowMonth = Math.min(12, Math.max(1, new Date().getMonth() + 1));
   var state = { year: DEFAULT_YEAR, month: nowMonth, tab: 'input' };
   var store = { years: {} };
+  var incStore = { years: {} };
 
   function loadUI() {
     try {
@@ -786,7 +990,7 @@
       var ui = JSON.parse(raw);
       if (ui && YEARS.indexOf(ui.year) !== -1) state.year = ui.year;
       if (ui && typeof ui.month === 'number' && ui.month >= 1 && ui.month <= 12) state.month = Math.floor(ui.month);
-      if (ui && (ui.tab === 'input' || ui.tab === 'summary' || ui.tab === 'utility')) state.tab = ui.tab;
+      if (ui && (ui.tab === 'input' || ui.tab === 'summary' || ui.tab === 'utility' || ui.tab === 'income')) state.tab = ui.tab;
     } catch (err) {}
   }
 
@@ -951,23 +1155,29 @@
     return false;
   }
 
+  function annualOnlyYear(ref, refCalc) {
+    var emptyMonths = [], m, i;
+    for (m = 1; m <= 12; m++) emptyMonths.push({ md: {}, calc: calcMonth({}), empty: true });
+    var totalsRef = {};
+    for (i = 0; i < ITEM_KEYS.length; i++) totalsRef[ITEM_KEYS[i]] = refCalc.vals[ITEM_KEYS[i]] || 0;
+    return {
+      annualOnly: true, months: emptyMonths, active: 0, totals: totalsRef,
+      sezonSubTot: { netsu: ref.sezon.netsu, suido: ref.sezon.suido, denwa: ref.sezon.denwa, nhk: ref.sezon.nhk },
+      hokenSubTot: { jishin: ref.hoken.jishin, kazai: ref.hoken.kazai, bochi: ref.hoken.bochi, aflac: ref.hoken.aflac },
+      sezonMainTotal: refCalc.sezonMain, sezonSubTotal: refCalc.sezonSubSum, sezonDiff: refCalc.sezonDiff,
+      hokenMainTotal: refCalc.hokenMain, hokenSubTotal: refCalc.hokenSubSum, hokenDiff: refCalc.hokenDiff,
+      sezonNoBreakdown: refCalc.sezonSubSum === 0 && refCalc.sezonMain > 0,
+      total: refCalc.total,
+      avg: function () { return null; }
+    };
+  }
+
+  function annualRefFor(y) { return ANNUAL_REFS[String(y)] || null; }
+  function annualRefCalcFor(y) { return ANNUAL_REF_CALCS[String(y)] || null; }
+
   function calcYear(y) {
     var i, k, m;
-    if (y === REF_YEAR) {
-      var emptyMonths = [];
-      for (m = 1; m <= 12; m++) emptyMonths.push({ md: {}, calc: calcMonth({}), empty: true });
-      var totalsRef = {};
-      for (i = 0; i < ITEM_KEYS.length; i++) totalsRef[ITEM_KEYS[i]] = REF_CALC.vals[ITEM_KEYS[i]] || 0;
-      return {
-        annualOnly: true, months: emptyMonths, active: 0, totals: totalsRef,
-        sezonSubTot: { netsu: REF_2025.sezon.netsu, suido: REF_2025.sezon.suido, denwa: REF_2025.sezon.denwa, nhk: REF_2025.sezon.nhk },
-        hokenSubTot: { jishin: REF_2025.hoken.jishin, kazai: REF_2025.hoken.kazai, bochi: REF_2025.hoken.bochi, aflac: REF_2025.hoken.aflac },
-        sezonMainTotal: REF_CALC.sezonMain, sezonSubTotal: REF_CALC.sezonSubSum, sezonDiff: REF_CALC.sezonDiff,
-        hokenMainTotal: REF_CALC.hokenMain, hokenSubTotal: REF_CALC.hokenSubSum, hokenDiff: REF_CALC.hokenDiff,
-        total: REF_CALC.total,
-        avg: function () { return null; }
-      };
-    }
+    if (y === REF_YEAR) return annualOnlyYear(REF_2025, REF_CALC);
     var yo = store.years[String(y)];
     var monthsObj = (yo && yo.months) ? yo.months : {};
     var totals = {}, sezSubTot = {}, hokSubTot = {};
@@ -987,6 +1197,8 @@
     }
     var total = 0;
     for (i = 0; i < ITEM_KEYS.length; i++) total += totals[ITEM_KEYS[i]] || 0;
+    /* 手書き年間表の参考値がある年（2026年）は、月ごとの入力がまだ無いあいだ参考値を見せる */
+    if (total === 0 && annualRefFor(y)) return annualOnlyYear(annualRefFor(y), annualRefCalcFor(y));
     var szSub = 0, hkSub = 0;
     for (i = 0; i < SEZON_KEYS.length; i++) szSub += sezSubTot[SEZON_KEYS[i]];
     for (i = 0; i < HOKEN_KEYS.length; i++) hkSub += hokSubTot[HOKEN_KEYS[i]];
@@ -995,6 +1207,7 @@
       sezonSubTot: sezSubTot, hokenSubTot: hokSubTot,
       sezonMainTotal: totals.sezon, sezonSubTotal: szSub, sezonDiff: totals.sezon - szSub,
       hokenMainTotal: totals.hokenbochi, hokenSubTotal: hkSub, hokenDiff: totals.hokenbochi - hkSub,
+      sezonNoBreakdown: false,
       total: total,
       avg: function (v) { return active ? Math.round(v / active) : null; }
     };
@@ -1222,25 +1435,85 @@
     $('nextMonth').disabled = (state.month >= 12);
   }
 
+  /* ---------- 2025年と2026年の年間くらべ／2026年の参考値カード ---------- */
+  function countFilledItems(totals) {
+    var n = 0;
+    for (var i = 0; i < ITEM_KEYS.length; i++) if ((totals[ITEM_KEYS[i]] || 0) > 0) n++;
+    return n;
+  }
+
+  function updateYearCompare() {
+    var y25 = REF_CALC.total;
+    var c26 = calcYear(2026);
+    var y26 = c26.total;
+    $('yc2025').textContent = yen(y25);
+    $('yc2026').textContent = y26 ? yen(y26) : '—';
+    $('yc2025Sub').textContent = '手書き年間表の実績（' + countFilledItems(REF_CALC.vals) + '項目）';
+    if (c26.annualOnly) {
+      $('yc2026Sub').textContent = '手書き年間表の参考値（' + countFilledItems(c26.totals) + '項目）';
+    } else if (y26) {
+      $('yc2026Sub').textContent = '月ごとの入力の合計（参考値 ' + yen(REF_CALC_2026.total) + '）';
+    } else {
+      $('yc2026Sub').textContent = 'まだ数字がありません';
+    }
+    var diff = $('ycDiff');
+    if (!y26) {
+      diff.textContent = '';
+      diff.className = 'yc-diff';
+      return;
+    }
+    var d = y26 - y25;
+    if (d === 0) {
+      diff.innerHTML = '2026年と2025年は同じ金額です。';
+      diff.className = 'yc-diff';
+    } else {
+      diff.innerHTML = '2026年は 2025年より <strong>' + yen(Math.abs(d)) + '</strong> ' + (d > 0 ? '多い' : '少ない') + '（2026年 − 2025年：' + signedYen(d) + '）';
+      diff.className = 'yc-diff' + (d > 0 ? ' up' : ' down');
+    }
+  }
+
+  function updateRef2026Card() {
+    var card = $('ref2026Card');
+    if (!card) return;
+    $('ref2026Total').textContent = yen(REF_CALC_2026.total);
+    $('ref2026TotalLabel').textContent = '参考合計（入力済み' + countFilledItems(REF_CALC_2026.vals) + '項目）';
+    $('ref2026Memo').textContent = REF_2026.memos.genkin || '';
+    var c26 = calcYear(2026);
+    var st = $('ref2026Status');
+    if (c26.annualOnly) {
+      st.textContent = 'いまは月ごとの入力がありません。「1年まとめ（見比べ）」では、この参考値と 2025年 を並べて見られます。';
+    } else {
+      var activeMonths = 0;
+      var m26 = (store.years['2026'] && store.years['2026'].months) || {};
+      for (var m = 1; m <= 12; m++) if (monthHasData(m26[String(m)])) activeMonths++;
+      st.textContent = '月ごとの入力が ' + activeMonths + 'か月分あります。いまは入力した数字が「1年まとめ」に使われています（手書き年間表の参考値は ' + yen(REF_CALC_2026.total) + '）。';
+    }
+  }
+
   /* ---------- 1年まとめ（見比べ） ---------- */
   function updateSummary() {
     var y = calcYear(state.year);
     var isRef = (state.year === REF_YEAR);
+    var annualOnly = !!y.annualOnly;
+    var annualRef = annualOnly ? annualRefFor(state.year) : null;
     $('sumTotal').textContent = yen(y.total);
+    $('sumRefTag').hidden = !(annualOnly && !isRef);
 
     var vs = $('sumVsRef');
-    if (isRef || !y.active) { vs.textContent = '—'; vs.className = 'sum-value'; }
+    if (isRef || !y.total) { vs.textContent = '—'; vs.className = 'sum-value'; }
     else {
       var dv = y.total - REF_CALC.total;
       vs.textContent = signedYen(dv);
       vs.className = 'sum-value' + (dv > 0 ? ' up' : dv < 0 ? ' down' : '');
     }
-    $('sumMonths').textContent = isRef ? '年額のみ' : (y.active + 'か月');
+    $('sumMonths').textContent = annualOnly ? '年額のみ' : (y.active + 'か月');
     $('summaryNote').textContent = isRef
       ? '2025年（令和7年）は、写真の実績（年額・1年分の合計）です。月別の数字は入っていません。'
-      : (y.active
-        ? '「2025年実績」は、写真に書かれていた去年（2025年）の1年分の金額です。「2025年比」は 今年の年間合計 − 2025年実績 です。'
-        : 'まだ〈支出部〉の数字が入っていません。「月ごとの入力」から数字を入れてください。');
+      : (annualOnly
+        ? '2026年（令和8年）は、手書きの家計簿の年間表に書かれた金額（参考値・入力済み11項目）を表示しています。月別の数字はまだ入っていません。「月ごとの入力」から月ごとの数字を入れると、そちらの数字が使われます。'
+        : (y.active
+          ? '「2025年実績」は、写真に書かれていた去年（2025年）の1年分の金額です。「2025年比」は 今年の年間合計 − 2025年実績 です。'
+          : 'まだ〈支出部〉の数字が入っていません。「月ごとの入力」から数字を入れてください。'));
 
     var head = '<tr><th class="item" scope="col">項目</th>';
     for (var a = 1; a <= 12; a++) head += '<th scope="col">' + a + '月</th>';
@@ -1282,13 +1555,16 @@
 
     /* メモ */
     var memos = '';
-    if (isRef) {
+    var refMemoYear = annualRefFor(state.year);
+    $('memoOpt').textContent = annualOnly ? '手書き年間表のメモ' : (refMemoYear ? '入力した月のメモ＋手書き年間表' : '入力した月のメモ');
+    if (annualRef) {
       for (var ri = 0; ri < ITEMS.length; ri++) {
         var rk = ITEM_KEYS[ri];
-        var rv = (REF_2025.memos || {})[rk];
+        var rv = (annualRef.memos || {})[rk];
         if (rv) memos += '<div class="memo-line"><strong>' + NUMS[ri] + ' ' + ITEMS[ri][1] + '</strong>：' + esc(rv) + '</div>';
       }
-    } else {
+    }
+    if (!isRef) {
       for (var mi = 0; mi < ITEMS.length; mi++) {
         var mk = ITEM_KEYS[mi];
         var parts = [];
@@ -1299,6 +1575,19 @@
         }
         if (parts.length) memos += '<div class="memo-line"><strong>' + NUMS[mi] + ' ' + ITEMS[mi][1] + '</strong>：' + parts.join('　／　') + '</div>';
       }
+      /* 月ごとの入力がある年でも、手書き年間表のメモ（2026年の⑫など）は残して見せる */
+      if (!annualOnly && refMemoYear) {
+        for (var rj = 0; rj < ITEMS.length; rj++) {
+          var rjk = ITEM_KEYS[rj];
+          var rjv = (refMemoYear.memos || {})[rjk];
+          if (rjv) memos += '<div class="memo-line"><strong>' + NUMS[rj] + ' ' + ITEMS[rj][1] + '</strong>：' + esc(rjv) + ' <span class="memo-src">（手書き年間表のメモ）</span></div>';
+        }
+      }
+    }
+    if (annualOnly && !isRef) {
+      var blanks = [];
+      for (var bi = 0; bi < ITEMS.length; bi++) if (!((y.totals[ITEM_KEYS[bi]] || 0) > 0)) blanks.push(NUMS[bi] + ' ' + ITEMS[bi][1]);
+      if (blanks.length) memos += '<p class="memo-none">手書きの年間表では空欄だった項目：' + blanks.join('・') + '</p>';
     }
     $('memoList').innerHTML = memos || '<p class="memo-none">まだメモはありません。</p>';
 
@@ -1310,9 +1599,10 @@
   function updateUtility() {
     var y = calcYear(state.year);
     var isRef = (state.year === REF_YEAR);
+    var annualOnly = !!y.annualOnly;
     var active = y.active;
 
-    $('utilTotal').textContent = yen(y.sezonSubTotal);
+    $('utilTotal').textContent = (annualOnly && y.sezonNoBreakdown) ? '—' : yen(y.sezonSubTotal);
 
     var vs = $('utilVsRef');
     var dvs = y.sezonSubTotal - REF_CALC.sezonSubSum;
@@ -1321,13 +1611,15 @@
 
     var netsuMonthly = y.months.map(function (x) { return (x.md.sezon || {}).netsu || 0; });
     var pkN = peakOf(netsuMonthly);
-    $('utilPeak').textContent = pkN ? (pkN.maxMonth + '月 ' + yen(pkN.maxVal)) : (isRef ? '年額のみ' : '—');
+    $('utilPeak').textContent = pkN ? (pkN.maxMonth + '月 ' + yen(pkN.maxVal)) : ((isRef || annualOnly) ? '年額のみ' : '—');
 
     $('utilNote').textContent = isRef
       ? '2025年は年額のみの実績です。月別・月平均はありません。差は年間合計どうしで計算しています。'
-      : (active
-        ? '月平均は、〈支出部〉に数字が入っている月（' + active + 'か月分）でわり算しています。「2025年実績」は写真に書かれていた去年の1年分の金額です。'
-        : 'まだ数字が入っていません。「月ごとの入力」で、⑥セゾン本体と内訳（光熱費・水道・電話・NHK）を入れてください。');
+      : (annualOnly
+        ? '2026年は、手書きの年間表に⑥セゾン（公共料金）の年間金額だけが書かれていて、内訳（光熱費・水道・電話・NHK）は書かれていません。内訳は「月ごとの入力」で入れると、ここで見くらべられます。'
+        : (active
+          ? '月平均は、〈支出部〉に数字が入っている月（' + active + 'か月分）でわり算しています。「2025年実績」は写真に書かれていた去年の1年分の金額です。'
+          : 'まだ数字が入っていません。「月ごとの入力」で、⑥セゾン本体と内訳（光熱費・水道・電話・NHK）を入れてください。'));
 
     var head = '<tr><th class="item" scope="col">項目</th>';
     for (var a = 1; a <= 12; a++) head += '<th scope="col">' + a + '月</th>';
@@ -1366,12 +1658,14 @@
     }
     b += urow('内訳合計', y.months.map(function (x) { return x.calc.sezonSubSum; }), y.sezonSubTotal, REF_CALC.sezonSubSum, 'calc', true);
     b += urow('⑥ セゾン本体', y.months.map(function (x) { return x.calc.sezonMain; }), y.sezonMainTotal, REF_CALC.sezonMain, '', true);
-    b += urow('本体との差', y.months.map(function (x) { return x.calc.sezonHasMain ? (x.calc.sezonMain - x.calc.sezonSubSum) : 0; }), y.sezonDiff, REF_CALC.sezonDiff, 'major', false);
+    b += urow('本体との差', y.months.map(function (x) { return x.calc.sezonHasMain ? (x.calc.sezonMain - x.calc.sezonSubSum) : 0; }), y.sezonNoBreakdown ? 0 : y.sezonDiff, REF_CALC.sezonDiff, 'major', false);
     $('utilTable').innerHTML = '<thead>' + head + '</thead><tbody>' + b + '</tbody>';
 
     var pkHtml = '';
     if (isRef) {
       pkHtml = '<p class="peak-none">2025年は年額のみの実績のため、月別の高い月・安い月はありません。</p>';
+    } else if (annualOnly) {
+      pkHtml = '<p class="peak-none">2026年は手書きの年間表の参考値（⑥セゾンの内訳なし）のため、月別の高い月・安い月はありません。</p>';
     } else {
       var spec = [];
       for (var q = 0; q < SEZON_SUBS.length; q++) {
@@ -1399,6 +1693,8 @@
   function buildSummaryPrintSheet() {
     var y = calcYear(state.year);
     var isRef = (state.year === REF_YEAR);
+    var annualOnly = !!y.annualOnly;
+    var annualRef = annualOnly ? annualRefFor(state.year) : null;
     var d = new Date();
     var dateStr = d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日';
     var i;
@@ -1445,10 +1741,11 @@
     for (i = 0; i < ITEMS.length; i++) {
       var mk = ITEM_KEYS[i];
       var parts = [];
-      if (isRef) {
-        var am = (REF_2025.memos || {})[mk];
+      if (annualRef) {
+        var am = (annualRef.memos || {})[mk];
         if (am) parts.push(am);
-      } else {
+      }
+      if (!isRef) {
         for (var mm = 1; mm <= 12; mm++) {
           var md = (store.years[String(state.year)] && store.years[String(state.year)].months || {})[String(mm)];
           var mv2 = md && md.memos ? md.memos[mk] : '';
@@ -1458,7 +1755,7 @@
       if (parts.length) memoLines.push('<span class="pm-memo"><strong>' + NUMS[i] + ' ' + ITEMS[i][1] + '</strong>：' + esc(parts.join(' ／ ')) + '</span>');
     }
 
-    var vsTotal = (isRef || !y.active) ? '—' : signedPlain(y.total - REF_CALC.total);
+    var vsTotal = (isRef || !y.total) ? '—' : signedPlain(y.total - REF_CALC.total);
 
     $('printSheet').innerHTML = '' +
       '<div class="print-head">' +
@@ -1469,17 +1766,18 @@
         '<span class="pt">〈支出部〉年間合計　<strong>' + yen(y.total) + '</strong></span>' +
         '<span class="pt">2025年実績　<strong>' + yen(REF_CALC.total) + '</strong></span>' +
         '<span class="pt">2025年比　<strong>' + vsTotal + '</strong></span>' +
-        '<span class="pt">' + (isRef ? '年額のみ（月別なし）' : '入力のある月　<strong>' + y.active + 'か月</strong>') + '</span>' +
+        '<span class="pt">' + (annualOnly ? (isRef ? '年額のみ（月別なし）' : '年額のみ（手書き年間表の参考値）') : '入力のある月　<strong>' + y.active + 'か月</strong>') + '</span>' +
       '</div>' +
       '<table class="kp"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table>' +
       (memoLines.length ? '<div class="pm-box"><div class="pm-box-title">メモ</div>' + memoLines.join('　／　') + '</div>' : '') +
-      '<div class="print-foot">※ 「2025年実績」は、手書きの家計簿（写真）に書かれていた2025年（令和7年）の1年分の金額です。「2025年比」は 年間合計 − 2025年実績 です。' + (isRef ? ' 2025年は年額のみのため、月別の欄は空いています。' : '') + '</div>';
+      '<div class="print-foot">※ 「2025年実績」は、手書きの家計簿（写真）に書かれていた2025年（令和7年）の1年分の金額です。「2025年比」は 年間合計 − 2025年実績 です。' + (isRef ? ' 2025年は年額のみのため、月別の欄は空いています。' : (annualOnly ? ' 2026年は手書きの年間表の参考値のため、月別の欄は空いています。' : '')) + '</div>';
   }
 
   /* ---------- 印刷用シート（公共料金くらべ） ---------- */
   function buildUtilityPrintSheet() {
     var y = calcYear(state.year);
     var isRef = (state.year === REF_YEAR);
+    var annualOnly = !!y.annualOnly;
     var active = y.active;
     var d = new Date();
     var dateStr = d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日';
@@ -1512,23 +1810,27 @@
     }
     rows += urow('内訳合計', y.months.map(function (x) { return x.calc.sezonSubSum; }), y.sezonSubTotal, REF_CALC.sezonSubSum, 'calc', true);
     rows += urow('⑥ セゾン本体', y.months.map(function (x) { return x.calc.sezonMain; }), y.sezonMainTotal, REF_CALC.sezonMain, '', true);
-    rows += urow('本体との差', y.months.map(function (x) { return x.calc.sezonHasMain ? (x.calc.sezonMain - x.calc.sezonSubSum) : 0; }), y.sezonDiff, REF_CALC.sezonDiff, 'major', false);
+    rows += urow('本体との差', y.months.map(function (x) { return x.calc.sezonHasMain ? (x.calc.sezonMain - x.calc.sezonSubSum) : 0; }), y.sezonNoBreakdown ? 0 : y.sezonDiff, REF_CALC.sezonDiff, 'major', false);
 
     var head = '<tr><th class="lbl">項目</th>';
     for (var m = 1; m <= 12; m++) head += '<th>' + m + '月</th>';
     head += '<th class="tot">年間合計</th><th class="avg">月平均</th><th class="ref">2025年実績</th><th class="vs">2025年比</th></tr>';
 
     var lines = '';
-    for (var q = 0; q < SEZON_SUBS.length; q++) {
-      var arr;
-      (function (qq) {
-        var qk = SEZON_SUBS[qq][0];
-        arr = y.months.map(function (x) { return (x.md.sezon || {})[qk] || 0; });
-        var pk = peakOf(arr);
-        lines += '<span class="pk"><strong>' + SEZON_SUBS[qq][1] + '</strong>：' +
-          (pk ? ('いちばん高い月 ' + pk.maxMonth + '月（' + yen(pk.maxVal) + '）' + (pk.minMonth === pk.maxMonth ? '' : '　いちばん安い月 ' + pk.minMonth + '月（' + yen(pk.minVal) + '）')) : 'まだ数字がありません') +
-          '</span>';
-      })(q);
+    if (annualOnly && y.sezonNoBreakdown) {
+      lines = '<span class="pk">2026年は手書きの年間表に⑥セゾンの内訳（光熱費・水道・電話・NHK）が書かれていないため、月別の高い月・安い月はありません。</span>';
+    } else {
+      for (var q = 0; q < SEZON_SUBS.length; q++) {
+        var arr;
+        (function (qq) {
+          var qk = SEZON_SUBS[qq][0];
+          arr = y.months.map(function (x) { return (x.md.sezon || {})[qk] || 0; });
+          var pk = peakOf(arr);
+          lines += '<span class="pk"><strong>' + SEZON_SUBS[qq][1] + '</strong>：' +
+            (pk ? ('いちばん高い月 ' + pk.maxMonth + '月（' + yen(pk.maxVal) + '）' + (pk.minMonth === pk.maxMonth ? '' : '　いちばん安い月 ' + pk.minMonth + '月（' + yen(pk.minVal) + '）')) : 'まだ数字がありません') +
+            '</span>';
+        })(q);
+      }
     }
 
     $('printSheet').innerHTML = '' +
@@ -1537,20 +1839,286 @@
         '<div class="print-sub">印刷日：' + dateStr + '　／　単位：円　／　黄色のマス＝いちばん高い月</div>' +
       '</div>' +
       '<div class="print-totals">' +
-        '<span class="pt">光熱費〜NHK 年間合計　<strong>' + yen(y.sezonSubTotal) + '</strong></span>' +
+        '<span class="pt">光熱費〜NHK 年間合計　<strong>' + ((annualOnly && y.sezonNoBreakdown) ? '—' : yen(y.sezonSubTotal)) + '</strong></span>' +
         '<span class="pt">2025年実績　<strong>' + yen(REF_CALC.sezonSubSum) + '</strong></span>' +
-        '<span class="pt">2025年比　<strong>' + ((isRef || !active) ? '—' : signedPlain(y.sezonSubTotal - REF_CALC.sezonSubSum)) + '</strong></span>' +
+        '<span class="pt">2025年比　<strong>' + ((isRef || !active || (annualOnly && y.sezonNoBreakdown)) ? '—' : signedPlain(y.sezonSubTotal - REF_CALC.sezonSubSum)) + '</strong></span>' +
         '<span class="pt">⑥セゾン本体　<strong>' + yen(y.sezonMainTotal) + '</strong></span>' +
-        '<span class="pt">本体との差　<strong>' + yen(y.sezonDiff) + '</strong></span>' +
+        '<span class="pt">本体との差　<strong>' + ((annualOnly && y.sezonNoBreakdown) ? '—' : yen(y.sezonDiff)) + '</strong></span>' +
       '</div>' +
       '<table class="ku"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table>' +
       '<div class="pk-box"><div class="pk-box-title">いちばん高い月・安い月</div>' + lines + '</div>' +
-      '<div class="print-foot">※ 月平均は、入力のある月（' + active + 'か月分）でわった平均です。' + (isRef ? ' 2025年は年額のみの実績です。' : '') + '</div>';
+      '<div class="print-foot">※ 月平均は、入力のある月（' + active + 'か月分）でわった平均です。' + (isRef ? ' 2025年は年額のみの実績です。' : (annualOnly ? ' 2026年は手書き年間表の参考値です。' : '')) + '</div>';
   }
 
   function buildPrintSheet() {
     if (state.tab === 'utility') { buildUtilityPrintSheet(); return; }
     buildSummaryPrintSheet();
+  }
+
+  /* ---------- 収入の部 ---------- */
+  function cloneIncome(inc) {
+    var out = { nenkin: [], other: [] }, i;
+    for (i = 0; i < inc.nenkin.length; i++) out.nenkin.push({ date: inc.nenkin[i].date || '', amount: inc.nenkin[i].amount || 0 });
+    for (i = 0; i < inc.other.length; i++) out.other.push({ date: inc.other[i].date || '', name: inc.other[i].name || '', amount: inc.other[i].amount || 0 });
+    return out;
+  }
+
+  function blankIncome() {
+    var out = { nenkin: [], other: [] }, i;
+    for (i = 0; i < INC_NENKIN_ROWS; i++) out.nenkin.push({ date: '', amount: 0 });
+    for (i = 0; i < INC_OTHER_MIN_ROWS; i++) out.other.push({ date: '', name: '', amount: 0 });
+    return out;
+  }
+
+  function incomeForYear(y) {
+    var yk = String(y);
+    if (incStore.years[yk]) return cloneIncome(incStore.years[yk]);
+    if (INCOME_DEFAULT[yk]) return cloneIncome(INCOME_DEFAULT[yk]);
+    return blankIncome();
+  }
+
+  function ensureIncomeYear(y) {
+    var yk = String(y);
+    if (!incStore.years[yk]) incStore.years[yk] = cloneIncome(incomeForYear(y));
+    return incStore.years[yk];
+  }
+
+  function calcIncome(inc) {
+    var n = 0, o = 0, i;
+    for (i = 0; i < inc.nenkin.length; i++) n += inc.nenkin[i].amount || 0;
+    for (i = 0; i < inc.other.length; i++) o += inc.other[i].amount || 0;
+    return { nenkin: n, other: o, total: n + o };
+  }
+
+  function sanitizeIncomeYear(sy) {
+    if (!sy || typeof sy !== 'object') return null;
+    var out = { nenkin: [], other: [] }, i, e;
+    var nk = (sy.nenkin && typeof sy.nenkin === 'object') ? sy.nenkin : [];
+    for (i = 0; i < INC_NENKIN_ROWS; i++) {
+      e = (nk[i] && typeof nk[i] === 'object') ? nk[i] : {};
+      out.nenkin.push({
+        date: typeof e.date === 'string' ? e.date.replace(/[\r\n\t]+/g, ' ').trim().slice(0, 12) : '',
+        amount: toAmount(e.amount)
+      });
+    }
+    var ok = (sy.other && typeof sy.other === 'object') ? sy.other : [];
+    var on = Math.max(INC_OTHER_MIN_ROWS, Math.min(ok.length, INC_OTHER_MAX_ROWS));
+    for (i = 0; i < on; i++) {
+      e = (ok[i] && typeof ok[i] === 'object') ? ok[i] : {};
+      var nm = String(e.name === undefined || e.name === null ? '' : e.name).replace(/[\r\n\t]+/g, ' ').trim().slice(0, 40);
+      out.other.push({
+        date: typeof e.date === 'string' ? e.date.replace(/[\r\n\t]+/g, ' ').trim().slice(0, 12) : '',
+        name: nm,
+        amount: toAmount(e.amount)
+      });
+    }
+    return out;
+  }
+
+  function loadIncome() {
+    incStore = { years: {} };
+    try {
+      var raw = localStorage.getItem(INCOME_KEY);
+      if (!raw) return;
+      var obj = JSON.parse(raw);
+      if (!obj || typeof obj !== 'object' || !obj.years || typeof obj.years !== 'object') return;
+      for (var yk in obj.years) {
+        var yn = Number(yk);
+        if (YEARS.indexOf(yn) === -1) continue;
+        var out = sanitizeIncomeYear(obj.years[yk]);
+        if (out) incStore.years[yk] = out;
+      }
+    } catch (err) { incStore = { years: {} }; }
+  }
+
+  function saveIncome() {
+    if (!storageOK) return;
+    try {
+      var payload = { version: 1, savedAt: new Date().toISOString(), years: {} };
+      for (var yk in incStore.years) {
+        var sy = incStore.years[yk];
+        var out = { nenkin: [], other: [] }, i;
+        for (i = 0; i < sy.nenkin.length; i++) out.nenkin.push({ date: sy.nenkin[i].date || '', amount: sy.nenkin[i].amount || 0 });
+        for (i = 0; i < sy.other.length; i++) out.other.push({ date: sy.other[i].date || '', name: sy.other[i].name || '', amount: sy.other[i].amount || 0 });
+        payload.years[yk] = out;
+      }
+      localStorage.setItem(INCOME_KEY, JSON.stringify(payload));
+    } catch (err) {}
+  }
+
+  function buildIncomeRows() {
+    var inc = incomeForYear(state.year);
+    var h = '', i;
+    for (i = 0; i < INC_NENKIN_ROWS; i++) {
+      h += '<div class="inc-row">' +
+        '<div class="inc-row-main">' +
+          '<input class="inc-date-in" type="text" maxlength="12" data-inc-date="nenkin:' + i + '" placeholder="日付" autocomplete="off" aria-label="基礎年金・共済年金 ' + (i + 1) + '回目の日付">' +
+          '<span class="inc-name">' + (i + 1) + '回目　基礎年金・共済年金</span>' +
+        '</div>' +
+        '<span class="amount inc-amount"><span class="yen" aria-hidden="true">¥</span><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="0" data-inc-amt="nenkin:' + i + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="基礎年金・共済年金 ' + (i + 1) + '回目の金額"></span>' +
+      '</div>';
+    }
+    $('incNenkinRows').innerHTML = h;
+    h = '';
+    for (i = 0; i < inc.other.length; i++) {
+      h += '<div class="inc-row">' +
+        '<div class="inc-row-main">' +
+          '<input class="inc-date-in" type="text" maxlength="12" data-inc-date="other:' + i + '" placeholder="日付" autocomplete="off" aria-label="その他の収入 ' + (i + 1) + '件目の日付">' +
+          '<input class="inc-name-in" type="text" maxlength="40" data-inc-name="other:' + i + '" placeholder="内容（例：第一フロンティア）" autocomplete="off" aria-label="その他の収入 ' + (i + 1) + '件目の内容">' +
+        '</div>' +
+        '<span class="amount inc-amount"><span class="yen" aria-hidden="true">¥</span><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="0" data-inc-amt="other:' + i + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="その他の収入 ' + (i + 1) + '件目の金額"></span>' +
+      '</div>';
+    }
+    $('incOtherRows').innerHTML = h;
+    $('incAddOther').hidden = inc.other.length >= INC_OTHER_MAX_ROWS;
+    fillIncomeInputs();
+  }
+
+  function fillIncomeInputs() {
+    var inc = incomeForYear(state.year);
+    var i, el, p, list, idx, o;
+    var dates = document.querySelectorAll('#viewIncome input[data-inc-date]');
+    for (i = 0; i < dates.length; i++) {
+      el = dates[i]; p = el.dataset.incDate.split(':'); idx = Number(p[1]);
+      list = (p[0] === 'nenkin') ? inc.nenkin : inc.other;
+      o = list[idx];
+      el.value = (o && o.date) ? o.date : '';
+    }
+    var names = document.querySelectorAll('#viewIncome input[data-inc-name]');
+    for (i = 0; i < names.length; i++) {
+      el = names[i]; p = el.dataset.incName.split(':'); idx = Number(p[1]);
+      o = inc.other[idx];
+      el.value = (o && o.name) ? o.name : '';
+    }
+    var amts = document.querySelectorAll('#viewIncome input[data-inc-amt]');
+    for (i = 0; i < amts.length; i++) {
+      el = amts[i]; p = el.dataset.incAmt.split(':'); idx = Number(p[1]);
+      list = (p[0] === 'nenkin') ? inc.nenkin : inc.other;
+      o = list[idx];
+      el.value = (o && o.amount) ? fmtN(o.amount) : '';
+    }
+  }
+
+  function updateIncomeCalc() {
+    var inc = incomeForYear(state.year);
+    var c = calcIncome(inc);
+    $('incTotalNenkin').textContent = yen(c.nenkin);
+    $('incTotalOther').textContent = yen(c.other);
+    $('incTotal').textContent = yen(c.total);
+    $('outIncNenkin').textContent = yen(c.nenkin);
+    $('outIncOther').textContent = yen(c.other);
+    $('outIncTotal').textContent = yen(c.total);
+    $('incNote').textContent = (state.year === 2026)
+      ? '2026年度（令和8年度）は、手書きの収入表（写真）の金額が入っています。金額・日付・内容はタップして直せます（直すと自動で保存されます）。'
+      : (state.year + '年は、まだ収入の数字が入っていません。金額をタップして入れてください（自動で保存されます）。');
+    updateBalanceCard();
+  }
+
+  function incSet(kind, idx, field, value) {
+    var inc = ensureIncomeYear(state.year);
+    var list = (kind === 'nenkin') ? inc.nenkin : inc.other;
+    if (!list[idx]) list[idx] = (kind === 'nenkin') ? { date: '', amount: 0 } : { date: '', name: '', amount: 0 };
+    list[idx][field] = value;
+    saveIncome();
+  }
+
+  function updateBalanceCard() {
+    var y = calcYear(state.year);
+    var ic = calcIncome(incomeForYear(state.year));
+    var hasInc = ic.total > 0;
+    var hasExp = y.total > 0;
+    $('balanceTitle').textContent = state.year + '年の年間収支（収入 − 支出）';
+    $('balIncome').textContent = hasInc ? yen(ic.total) : '—';
+    $('balExpense').textContent = hasExp ? yen(y.total) : '—';
+    var netEl = $('balNet');
+    if (hasInc && hasExp) {
+      var d = ic.total - y.total;
+      netEl.textContent = signedYen(d);
+      netEl.className = 'bal-value' + (d > 0 ? ' plus' : d < 0 ? ' minus' : '');
+    } else {
+      netEl.textContent = '—';
+      netEl.className = 'bal-value';
+    }
+    var filled = countFilledItems(y.totals);
+    $('balIncomeSub').textContent = hasInc ? '収入の部より' : 'まだ入っていません';
+    $('balExpenseSub').textContent = hasExp
+      ? (y.annualOnly ? '入力済' + filled + '項目（手書き年間表）' : '入力のある月　' + y.active + 'か月')
+      : 'まだ入っていません';
+    $('balNetSub').textContent = (hasInc && hasExp) ? ((ic.total - y.total) >= 0 ? '収入のほうが多い' : '支出のほうが多い') : '';
+    var est = (y.annualOnly && hasInc);
+    $('balanceTag').hidden = !est;
+    $('balNote').textContent = !hasInc
+      ? '「収入の部」タブで収入の数字を入れると、差引（収入 − 支出）が出ます。'
+      : (est
+        ? (state.year === 2026
+          ? '⑨ 医療費・⑬ 家計費（概算）×12・⑭ 保険・墓地管理 がまだ空欄のため、参考の数字です。収入は2026年度の手書きの収入表、支出は2026年の手書き年間表の金額です。'
+          : '支出は手書きの年間表の参考値です。')
+        : '収入は「収入の部」、支出は「月ごとの入力」に入れた数字の合計です。');
+  }
+
+  function bindIncomeEvents() {
+    var view = $('viewIncome');
+
+    view.addEventListener('focusin', function (e) {
+      var el = e.target;
+      if (!el || !el.matches) return;
+      if (el.matches('input[data-inc-amt]')) {
+        el.value = el.value.replace(/[^\d]/g, '');
+        requestAnimationFrame(function () { try { el.select(); } catch (err) {} });
+      }
+    });
+
+    view.addEventListener('focusout', function (e) {
+      var el = e.target;
+      if (!el || !el.matches) return;
+      if (el.matches('input[data-inc-amt]')) {
+        var n = parseDigits(el.value);
+        var p = el.dataset.incAmt.split(':');
+        incSet(p[0], Number(p[1]), 'amount', n);
+        el.value = n ? fmtN(n) : '';
+        updateIncomeCalc();
+      } else if (el.matches('input[data-inc-date]')) {
+        var t = el.value.replace(/\s+/g, ' ').trim().slice(0, 12);
+        if (el.value !== t) el.value = t;
+        var p2 = el.dataset.incDate.split(':');
+        incSet(p2[0], Number(p2[1]), 'date', t);
+      } else if (el.matches('input[data-inc-name]')) {
+        var t2 = el.value.replace(/\s+/g, ' ').trim().slice(0, 40);
+        if (el.value !== t2) el.value = t2;
+        var p3 = el.dataset.incName.split(':');
+        incSet('other', Number(p3[1]), 'name', t2);
+      }
+    });
+
+    view.addEventListener('input', function (e) {
+      var el = e.target;
+      if (!el || !el.matches) return;
+      if (el.matches('input[data-inc-amt]')) {
+        var d = el.value.replace(/[^\d]/g, '');
+        if (d.length > 10) d = d.slice(0, 10);
+        d = d.replace(/^0+(?=\d)/, '');
+        if (el.value !== d) el.value = d;
+        var p = el.dataset.incAmt.split(':');
+        incSet(p[0], Number(p[1]), 'amount', d ? Number(d) : 0);
+        updateIncomeCalc();
+      } else if (el.matches('input[data-inc-date]')) {
+        var p2 = el.dataset.incDate.split(':');
+        incSet(p2[0], Number(p2[1]), 'date', el.value.slice(0, 12));
+      } else if (el.matches('input[data-inc-name]')) {
+        var p3 = el.dataset.incName.split(':');
+        incSet('other', Number(p3[1]), 'name', el.value.slice(0, 40));
+      }
+    });
+
+    $('incAddOther').addEventListener('click', function () {
+      var inc = ensureIncomeYear(state.year);
+      if (inc.other.length >= INC_OTHER_MAX_ROWS) return;
+      inc.other.push({ date: '', name: '', amount: 0 });
+      saveIncome();
+      buildIncomeRows();
+      updateIncomeCalc();
+      toast('「その他の収入」に1行ふやしました');
+    });
   }
 
   /* ---------- 画面の切りかえ ---------- */
@@ -1559,6 +2127,9 @@
     updateMonthCalc();
     updateSummary();
     updateUtility();
+    updateYearCompare();
+    updateRef2026Card();
+    updateIncomeCalc();
     buildPrintSheet();
   }
 
@@ -1594,12 +2165,15 @@
     $('tabInput').setAttribute('aria-selected', tab === 'input' ? 'true' : 'false');
     $('tabSummary').setAttribute('aria-selected', tab === 'summary' ? 'true' : 'false');
     $('tabUtility').setAttribute('aria-selected', tab === 'utility' ? 'true' : 'false');
+    $('tabIncome').setAttribute('aria-selected', tab === 'income' ? 'true' : 'false');
     $('viewInput').hidden = tab !== 'input';
     $('viewSummary').hidden = tab !== 'summary';
     $('viewUtility').hidden = tab !== 'utility';
+    $('viewIncome').hidden = tab !== 'income';
     document.body.dataset.tab = tab;
     var isRef = (state.year === REF_YEAR);
     $('ref2025Banner').hidden = !isRef;
+    $('ref2026Card').hidden = (state.year !== 2026);
     $('inputBody').hidden = isRef;
     $('monthNav').hidden = (tab !== 'input') || isRef;
   }
@@ -1615,18 +2189,23 @@
     updateMonthMarks();
     updateSummary();
     updateUtility();
+    updateYearCompare();
+    updateRef2026Card();
+    buildIncomeRows();
+    updateIncomeCalc();
     buildPrintSheet();
     toast(y + '年に切りかえました');
   }
 
   function setTab(tab) {
-    if (tab !== 'input' && tab !== 'summary' && tab !== 'utility') return;
+    if (tab !== 'input' && tab !== 'summary' && tab !== 'utility' && tab !== 'income') return;
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     state.tab = tab;
     saveUI();
     syncTabUI();
     if (tab === 'summary') updateSummary();
     if (tab === 'utility') updateUtility();
+    if (tab === 'income') updateIncomeCalc();
     buildPrintSheet();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -1671,6 +2250,9 @@
     updateMonthMarks();
     updateSummary();
     updateUtility();
+    updateYearCompare();
+    updateRef2026Card();
+    updateIncomeCalc();
     buildPrintSheet();
     toast(state.year + '年の〈支出部〉の数字を消しました');
   }
@@ -1780,6 +2362,9 @@
     $('tabInput').addEventListener('click', function () { setTab('input'); });
     $('tabSummary').addEventListener('click', function () { setTab('summary'); });
     $('tabUtility').addEventListener('click', function () { setTab('utility'); });
+    $('tabIncome').addEventListener('click', function () { setTab('income'); });
+    $('btnGo2026Summary').addEventListener('click', function () { setTab('summary'); });
+    bindIncomeEvents();
 
     $('prevMonth').addEventListener('click', function () { goMonth(state.month - 1, true); });
     $('nextMonth').addEventListener('click', function () { goMonth(state.month + 1, true); });
@@ -1835,8 +2420,10 @@
     if (!storageOK) $('storageWarn').hidden = false;
     loadUI();
     loadStore();
+    loadIncome();
     buildMonthForm();
     buildMonthGrid();
+    buildIncomeRows();
     bindFormEvents();
     bindOtherEvents();
     syncYearButtons();
@@ -1847,6 +2434,9 @@
     updateMonthNav();
     updateSummary();
     updateUtility();
+    updateYearCompare();
+    updateRef2026Card();
+    updateIncomeCalc();
     buildPrintSheet();
   }
 
