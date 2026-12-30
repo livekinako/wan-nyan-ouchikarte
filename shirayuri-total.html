@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="白ゆりまとめ">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#edf4ec">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="白ゆり家計簿と白ゆり家計簿〈収支部〉の2つの家計簿を自動で読み込んで合体表示する「トータルまとめ」。見るだけのページで、データは書き換えません。">
+<title>白ゆり家計簿〈トータルまとめ〉｜2つの家計簿を合体（見るだけ）</title>
+<style>
+  :root{
+    --bg:#edf4ec;
+    --card:#ffffff;
+    --ink:#222222;
+    --ink-soft:#40564a;
+    --green:#4f7d5b;
+    --green-2:#6e9d79;
+    --green-deep:#2f5a3c;
+    --green-pale:#e8f2e9;
+    --green-line:#cfe0d1;
+    --line:#e8f0e7;
+    --danger:#b3342a;
+    --radius:20px;
+    --shadow:0 2px 4px rgba(40,70,50,.05), 0 10px 26px rgba(40,70,50,.06);
+    --amber-bg:#fbf4e2;
+    --amber-line:#e5cf98;
+    --amber-ink:#7a5210;
+  }
+  *{ box-sizing:border-box; }
+  [hidden]{ display:none !important; }
+  html{ -webkit-text-size-adjust:100%; }
+  html, body{ margin:0; padding:0; }
+  body{
+    font-family:"Hiragino Sans", "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Yu Gothic", "YuGothic", "Meiryo", sans-serif;
+    font-size:19px;
+    line-height:1.6;
+    color:var(--ink);
+    background-color:var(--bg);
+    background-image:linear-gradient(180deg, #e2ede1 0%, #edf4ec 320px);
+    background-repeat:no-repeat;
+    padding-bottom:calc(44px + env(safe-area-inset-bottom));
+    font-variant-numeric:tabular-nums;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (min-width:700px){ body{ font-size:20px; } }
+  button{
+    font-family:inherit;
+    -webkit-appearance:none;
+    appearance:none;
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{ max-width:760px; margin:0 auto; padding:0 16px; }
+  @media (max-width:400px){ .wrap{ padding:0 12px; } }
+  .print-only{ display:none; }
+
+  /* ---------- ヘッダー ---------- */
+  .top{
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    gap:10px 16px;
+    padding-top:calc(16px + env(safe-area-inset-top));
+    padding-bottom:4px;
+  }
+  .brand{ display:flex; align-items:center; gap:12px; min-width:0; }
+  .logo{ width:52px; height:52px; flex:none; filter:drop-shadow(0 2px 4px rgba(47,90,60,.22)); }
+  .titles{ min-width:0; }
+  h1{
+    margin:0; font-size:clamp(21px, 4.4vw, 28px); font-weight:900;
+    letter-spacing:.04em; color:var(--green-deep); line-height:1.25;
+  }
+  .sub{ margin:2px 0 0; font-size:14.5px; font-weight:700; letter-spacing:.04em; color:var(--green); }
+  .years{ display:flex; gap:8px; align-items:center; }
+  .year-btn{
+    min-height:52px; padding:0 16px; border-radius:14px;
+    border:2px solid #b9d2be; background:#fff; color:var(--green-deep);
+    font-size:19px; font-weight:800; cursor:pointer; letter-spacing:.01em;
+  }
+  .year-btn.active{ background:var(--green); border-color:var(--green); color:#fff; box-shadow:0 4px 12px rgba(79,125,91,.28); }
+  .year-btn:not(.active):active{ transform:scale(.97); }
+
+  /* ---------- 安心バッジ・クイックボタン ---------- */
+  .safe-badge{
+    display:flex; align-items:flex-start; gap:8px;
+    margin:8px 0 0; padding:10px 14px;
+    background:#f4f9f3; border:1.5px solid #c6dcc9; border-radius:14px;
+    color:#264c35; font-size:15.5px; line-height:1.5; font-weight:800;
+  }
+  .safe-badge .lock{ flex:none; }
+  .quick{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 0; }
+  .qbtn{
+    display:inline-flex; align-items:center; justify-content:center;
+    min-height:52px; padding:0 16px; border-radius:14px;
+    border:2px solid #9dbfa4; background:#fff; color:var(--green-deep);
+    font-size:16.5px; font-weight:800; text-decoration:none; cursor:pointer; letter-spacing:.02em;
+  }
+  .qbtn.primary{ background:var(--green); border-color:var(--green); color:#fff; }
+  .qbtn:active{ transform:scale(.98); }
+  .last-read{ margin:6px 2px 0; font-size:13.5px; font-weight:700; color:#55705f; }
+
+  .warn-banner{
+    margin:8px 0; padding:12px 14px; border-radius:14px;
+    background:#fff4e1; border:1.5px solid #e3c185; color:#7a4c0c;
+    font-size:16px; font-weight:700; line-height:1.6;
+  }
+
+  /* ---------- セクション共通 ---------- */
+  .sec{ margin-top:20px; }
+  .card{ background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); }
+  .sec.card{ padding:16px 18px 16px; }
+  @media (max-width:400px){ .sec.card{ padding:14px 12px; } }
+  .sec-title{
+    margin:0 0 8px; font-size:22px; font-weight:900; color:var(--green-deep);
+    letter-spacing:.04em; line-height:1.35;
+  }
+  .sec-title small{ margin-left:6px; font-size:13.5px; font-weight:700; color:var(--green); letter-spacing:.02em; }
+  .sec-foot{ margin:8px 2px 0; font-size:14px; font-weight:600; color:#4c6254; line-height:1.6; }
+
+  /* ---------- 4マス トータルカード ---------- */
+  .tot-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin:8px 0 0; }
+  @media (max-width:700px){
+    .tot-grid{ grid-template-columns:1fr 1fr; }
+    .tot-box:nth-child(3){ grid-column:1 / -1; }
+  }
+  @media (max-width:620px){
+    .tot-grid{ grid-template-columns:1fr; }
+    .tot-box:nth-child(3){ grid-column:auto; }
+  }
+  .tot-box{
+    position:relative; background:#fff; border:1.5px solid #cfe0d1; border-radius:18px;
+    padding:14px 16px 14px; box-shadow:var(--shadow); min-width:0;
+  }
+  .tot-box.in{ background:#f3f9f3; border-color:#a9c9ae; }
+  .tot-box.net{ grid-column:1 / -1; background:#f2f8f2; border-color:#8db697; border-width:2px; }
+  .tot-box.net.plus{ background:#e9f6ec; border-color:#4f9a63; }
+  .tot-box.net.minus{ background:#fdeeed; border-color:#c96157; }
+  .tot-box.net.nodata{ background:#f6f7f5; border-color:#c6d2c7; }
+  .tot-label{
+    display:flex; align-items:center; gap:8px;
+    font-size:17.5px; font-weight:900; color:#24503a; line-height:1.35; letter-spacing:.02em;
+  }
+  .tot-label .num{
+    display:inline-flex; align-items:center; justify-content:center; flex:none;
+    width:30px; height:30px; border-radius:50%; background:var(--green); color:#fff;
+    font-size:18px; font-weight:900;
+  }
+  .tot-sub{ font-size:13.5px; font-weight:700; color:#55705f; line-height:1.45; margin:3px 0 0; }
+  .tot-value{
+    margin-top:4px; font-size:clamp(21px, 3.9vw, 34px); font-weight:900; color:#173521;
+    line-height:1.25; white-space:nowrap; font-variant-numeric:tabular-nums; letter-spacing:.01em;
+  }
+  @media (max-width:620px){ .tot-value{ font-size:clamp(25px, 6.6vw, 34px); } }
+  .tot-note{ margin-top:3px; font-size:13.5px; font-weight:700; color:#55705f; line-height:1.5; }
+  .tot-extra{
+    margin-top:6px; font-size:13px; font-weight:700; color:#6a5630; line-height:1.45;
+    background:var(--amber-bg); border:1px solid var(--amber-line); border-radius:10px; padding:4px 8px;
+  }
+  .pill{
+    display:inline-block; margin-top:6px; padding:2px 10px; border-radius:999px;
+    font-size:12.5px; font-weight:800; line-height:1.5; letter-spacing:.02em;
+  }
+  .pill.ok{ background:#e3f2e5; color:#1f5a34; border:1px solid #a9cdb0; }
+  .pill.ref{ background:var(--amber-bg); color:var(--amber-ink); border:1px solid var(--amber-line); }
+  .pill.none{ background:#eef1ee; color:#5f6f63; border:1px solid #c9d4ca; }
+  .net-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .net-badge{
+    display:inline-block; padding:4px 16px; border-radius:999px;
+    font-size:20px; font-weight:900; letter-spacing:.08em; line-height:1.35; white-space:nowrap;
+  }
+  .net-badge.plus{ background:#2f7d48; color:#fff; box-shadow:0 3px 10px rgba(47,125,72,.3); }
+  .net-badge.minus{ background:#b3342a; color:#fff; box-shadow:0 3px 10px rgba(179,52,42,.3); }
+  .net-value{
+    margin-top:4px; font-size:clamp(32px, 6.4vw, 48px); font-weight:900; line-height:1.2;
+    white-space:nowrap; font-variant-numeric:tabular-nums; letter-spacing:.01em; color:#173521;
+  }
+  .tot-box.net.plus .net-value{ color:#1a6a36; }
+  .tot-box.net.minus .net-value{ color:#a72b22; }
+  .tot-box.net.nodata .net-value{ color:#5f6f63; }
+  .tot-foot{ margin:10px 2px 0; font-size:14px; font-weight:600; color:#4c6254; line-height:1.65; }
+
+  /* ---------- 表（くらべ） ---------- */
+  .tbl-scroll{ width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .sum-table{ width:100%; border-collapse:collapse; table-layout:fixed; font-variant-numeric:tabular-nums; }
+  .sum-table col.s-c1{ width:30%; }
+  .sum-table col.s-c2{ width:21%; }
+  .sum-table col.s-c3{ width:21%; }
+  .sum-table col.s-c4{ width:28%; }
+  .sum-table th, .sum-table td{
+    padding:8px 6px; border-bottom:1px solid var(--line); text-align:right;
+    font-size:16px; font-weight:700; color:#1f2b22; white-space:nowrap;
+  }
+  .sum-table thead th{
+    background:#e8f2e9; color:#2f5a3c; font-size:13.5px; font-weight:800; line-height:1.3;
+    border-bottom:1.5px solid #cfe0d1; white-space:normal;
+  }
+  .sum-table thead th.rowh, .sum-table tbody td.rowh, .sum-table tbody th.rowh{ text-align:left; }
+  .sum-table tbody th{
+    text-align:left; font-size:15.5px; font-weight:800; color:#22362a; line-height:1.4;
+    white-space:normal; background:transparent;
+  }
+  .sum-table .cur{ background:#eef6ee; }
+  .sum-table thead th.cur{ background:#dcebdd; }
+  .sum-table tbody tr.mid th, .sum-table tbody tr.mid td{ background:#f7fbf7; }
+  .sum-table tbody tr.mid td.cur{ background:#eef6ee; }
+  .sum-table tbody tr.netrow th, .sum-table tbody tr.netrow td{ background:#eef6ee; border-top:2px solid #b9d2be; font-weight:900; }
+  .sum-table td.dash{ color:#98a99b; font-weight:600; }
+  .sum-table td.good{ color:#2f6b40; font-weight:800; }
+  .sum-table td.bad{ color:#a2481f; font-weight:800; }
+  .sum-table td.plus{ color:#1a6a36; font-weight:900; }
+  .sum-table td.minus{ color:#a72b22; font-weight:900; }
+  .sum-table tbody tr:last-child th, .sum-table tbody tr:last-child td{ border-bottom:none; }
+  @media (max-width:620px){
+    .sum-table col.s-c1{ width:25%; }
+    .sum-table col.s-c2{ width:19%; }
+    .sum-table col.s-c3{ width:24%; }
+    .sum-table col.s-c4{ width:32%; }
+    .sum-table th, .sum-table td{ font-size:12px; padding:7px 1px; }
+    .sum-table thead th{ font-size:10.5px; padding:6px 1px; }
+    .sum-table tbody th{ font-size:12px; }
+  }
+  @media (max-width:380px){
+    .sum-table th, .sum-table td{ font-size:11.5px; }
+    .sum-table thead th{ font-size:10px; }
+    .sum-table tbody th{ font-size:11.5px; }
+  }
+
+  /* ---------- 月別まとめ表 ---------- */
+  .month-table{
+    width:100%; border-collapse:collapse; table-layout:fixed;
+    font-variant-numeric:tabular-nums; margin-top:2px;
+  }
+  .month-table col.c-m{ width:11%; }
+  .month-table col.c-a{ width:23%; }
+  .month-table col.c-b{ width:21%; }
+  .month-table col.c-c{ width:23%; }
+  .month-table col.c-d{ width:22%; }
+  .month-table.no-inc col.c-m{ width:12%; }
+  .month-table.no-inc col.c-a{ width:30%; }
+  .month-table.no-inc col.c-b{ width:29%; }
+  .month-table.no-inc col.c-c{ width:29%; }
+  .month-table.no-inc thead th:nth-child(5),
+  .month-table.no-inc tbody td:nth-child(5),
+  .month-table.no-inc tfoot td:nth-child(5){ display:none; }
+  .month-table th, .month-table td{
+    padding:7px 4px; border-bottom:1px solid var(--line); text-align:right;
+    font-size:17.5px; font-weight:700; color:#1f2b22; white-space:nowrap;
+  }
+  .month-table thead th{
+    background:#e8f2e9; color:#2f5a3c; font-size:14.5px; font-weight:800; line-height:1.3;
+    white-space:normal; padding:8px 4px; border-bottom:1.5px solid #cfe0d1;
+  }
+  .month-table thead th:first-child,
+  .month-table tbody td:first-child,
+  .month-table tfoot td:first-child{ text-align:left; }
+  .month-table tbody td:first-child{ font-weight:800; color:#2f5a3c; }
+  .month-table td.dash{ color:#9aab9d; font-weight:600; }
+  .month-table td.strong{ font-weight:900; color:#173521; }
+  .month-table tbody tr:nth-child(even) td{ background:#fafcfa; }
+  .month-table tfoot td{
+    background:#eef6ee; font-weight:900; color:#173521; font-size:16.5px;
+    border-top:2px solid #b9d2be; border-bottom:none;
+  }
+  .month-table tfoot td:first-child{ white-space:normal; line-height:1.2; }
+  @media (max-width:620px){
+    .month-table th, .month-table td{ font-size:12.5px; padding:6px 2px; }
+    .month-table thead th{ font-size:10.5px; padding:6px 2px; }
+    .month-table tfoot td{ font-size:12px; }
+  }
+  @media (max-width:380px){
+    .month-table th, .month-table td{ font-size:11.5px; letter-spacing:-.02em; }
+  }
+
+  /* ---------- 内訳 ---------- */
+  .brk-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:8px; }
+  @media (max-width:620px){ .brk-grid{ grid-template-columns:1fr; } }
+  .brk-wide{ grid-column:1 / -1; }
+  .brk{ padding:14px 16px 14px; border:1.5px solid #d5e4d6; box-shadow:var(--shadow); }
+  @media (max-width:400px){ .brk{ padding:12px 10px; } }
+  .brk-title{
+    margin:0 0 8px; font-size:18px; font-weight:900; color:var(--green-deep); line-height:1.4;
+    letter-spacing:.02em; display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center;
+  }
+  .brk-tag{
+    font-size:12px; font-weight:800; padding:1px 9px; border-radius:999px;
+    background:#e8f2e9; color:#2f5a3c; border:1px solid #c2d8c6; letter-spacing:.02em;
+  }
+  .brk-tag.ref{ background:var(--amber-bg); color:var(--amber-ink); border-color:var(--amber-line); }
+  .brk-tag.none{ background:#eef1ee; color:#5f6f63; border-color:#c9d4ca; }
+  .item-list{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:2px 22px; }
+  @media (max-width:620px){ .item-list{ grid-template-columns:1fr; } }
+  .item-list li{
+    display:flex; align-items:baseline; gap:8px; padding:6px 2px;
+    border-bottom:1px dashed #d7e4d8; font-size:15.5px; font-weight:700; color:#22332a; line-height:1.45;
+  }
+  .item-list li .no{ flex:none; width:1.25em; color:#4f7d5b; font-weight:800; }
+  .item-list li .nm{ flex:1 1 auto; min-width:0; }
+  .item-list li .amt{ flex:none; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .item-list li.zero .amt{ color:#93a596; font-weight:600; }
+  .item-list li.fumei{ background:#fdf6e3; border:1px solid #e5cf98; border-radius:10px; padding:5px 8px; margin:1px 0; }
+  .item-list li.fumei .no{ color:#9a6b12; }
+  .item-list li.sum{
+    grid-column:1 / -1; border-bottom:none; border-top:2px solid #b9d2be; margin-top:2px;
+    padding-top:8px; font-weight:900; font-size:17px; color:#173521;
+  }
+  .item-list li.none-item{ border-bottom:none; font-size:15px; font-weight:600; color:#5d7062; grid-column:1 / -1; }
+  .kv{ margin:0; }
+  .kv div{ display:flex; justify-content:space-between; gap:10px; align-items:baseline; padding:7px 2px; border-bottom:1px dashed #d7e4d8; font-size:15.5px; font-weight:700; color:#22332a; }
+  .kv dt{ flex:1 1 auto; min-width:0; color:#33493b; }
+  .kv dd{ margin:0; flex:none; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .kv div.total{ border-bottom:none; border-top:2px solid #b9d2be; font-weight:900; font-size:17px; color:#173521; }
+  .kv-none{ font-size:15px; font-weight:600; color:#5d7062; margin:4px 0 0; line-height:1.55; }
+
+  /* ---------- 状態メモ ---------- */
+  .status-list{ list-style:none; margin:6px 0 0; padding:0; }
+  .status-list li{
+    display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px;
+    padding:10px 2px; border-bottom:1px solid var(--line);
+  }
+  .status-list .src{ font-size:16.5px; font-weight:800; color:#1f2b22; min-width:11em; line-height:1.4; }
+  .status-list .pill{ margin-top:0; white-space:nowrap; }
+  .status-list .detail{ flex:1 1 100%; font-size:13.5px; font-weight:600; color:#4c6254; line-height:1.55; }
+  .memo-box{
+    margin-top:12px; padding:12px 14px; background:#f4f9f3; border:1px solid #d3e3d4; border-radius:14px;
+    font-size:14.5px; font-weight:600; color:#35513d; line-height:1.65;
+  }
+  .memo-box p{ margin:0 0 6px; }
+  .memo-box p:last-child{ margin-bottom:0; }
+
+  /* ---------- 印刷ボタン ---------- */
+  .actions{ display:flex; flex-direction:column; gap:10px; margin:22px 0 0; }
+  .btn-print{
+    min-height:62px; border:none; border-radius:17px;
+    background:linear-gradient(180deg,#5a8a67,#4f7d5b); color:#fff;
+    font-size:21px; font-weight:900; letter-spacing:.06em; cursor:pointer;
+    box-shadow:0 6px 16px rgba(79,125,91,.28);
+  }
+  .btn-print:active{ transform:scale(.99); }
+  .actions-note{ margin:0 2px; font-size:13.5px; font-weight:600; color:#5d7062; line-height:1.6; }
+  .foot{ margin:20px 0 0; font-size:12.5px; font-weight:600; color:#6a7f6f; line-height:1.6; text-align:center; }
+
+  .toast{
+    position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+    background:#2f5a3c; color:#fff; font-size:15.5px; font-weight:800; padding:10px 18px; border-radius:999px;
+    box-shadow:0 6px 18px rgba(0,0,0,.2); z-index:50; max-width:90vw; text-align:center;
+  }
+
+  /* ---------- 印刷（A4横1枚） ---------- */
+  @media print{
+    @page{ size:A4 landscape; margin:8mm; }
+    html, body{ background:#fff !important; }
+    body{
+      font-size:9.5pt; line-height:1.35; padding:0 !important; margin:0 !important;
+      -webkit-print-color-adjust:exact; print-color-adjust:exact;
+    }
+    .wrap{ max-width:none; width:auto; padding:0; margin:0; }
+    .no-print, .years, .quick, .safe-badge, .last-read, .actions, .foot, .toast, .warn-banner{ display:none !important; }
+    .print-only{ display:block !important; }
+    .top{ padding:0 0 1mm; align-items:flex-start; gap:0 4mm; }
+    .brand{ gap:2.4mm; }
+    .logo{ width:9mm; height:9mm; filter:none; }
+    h1{ font-size:15pt; letter-spacing:.04em; }
+    .sub{ font-size:7.5pt; margin:0; }
+    #printHead{ display:block; margin:0 0 1mm; text-align:right; font-size:8pt; font-weight:700; color:#333; }
+    .sec{ margin-top:1.7mm; }
+    .sec-title{ font-size:10.5pt; margin:0 0 .6mm; }
+    .sec-title small{ font-size:7.5pt; }
+    .sec.card, .brk{ padding:1.5mm 2.2mm; box-shadow:none; border:1px solid #b9d2be; border-radius:2.2mm; }
+    .sec-foot{ font-size:6.8pt; margin-top:.8mm; line-height:1.45; }
+
+    /* 4マス：4列横並び */
+    .tot-grid{ grid-template-columns:1fr 1fr 1fr 1.2fr; gap:1.8mm; margin:0; }
+    .tot-box{ padding:1.5mm 2.2mm; border-radius:2.2mm; box-shadow:none; }
+    .tot-box.net{ grid-column:auto; }
+    .tot-label{ font-size:8.4pt; gap:1.2mm; }
+    .tot-label .num{ width:4mm; height:4mm; font-size:7.6pt; }
+    .tot-sub{ font-size:6.5pt; margin-top:.3mm; }
+    .tot-value{ font-size:12.5pt; margin-top:.3mm; }
+    .tot-note{ font-size:6.4pt; margin-top:.3mm; line-height:1.35; }
+    .pill{ font-size:6.4pt; padding:0 1.6mm; margin-top:.8mm; }
+    .tot-extra{ font-size:6.2pt; padding:.4mm 1.2mm; margin-top:.8mm; border-radius:1.3mm; }
+    .net-badge{ font-size:9pt; padding:.3mm 2.4mm; }
+    .net-value{ font-size:14pt; margin-top:.3mm; }
+    .tot-foot{ font-size:6.6pt; margin-top:1mm; line-height:1.45; }
+
+    /* 左カラム：くらべ → 内訳 ／ 右カラム：月別まとめ */
+    #secCompare{ float:left; width:55%; margin-top:0; }
+    #secBreak{ float:left; clear:left; width:55%; margin-top:1.8mm; }
+    #secMonths{ float:right; width:43.6%; margin-top:0; }
+    #secStatus{ float:right; width:43.6%; margin-top:1.7mm; }
+
+    .sum-table th, .sum-table td{ font-size:8pt; padding:.42mm 1.2mm; }
+    .sum-table thead th{ font-size:7pt; }
+    .sum-table tbody th{ font-size:7.6pt; }
+    .month-table th, .month-table td{ font-size:8.2pt; padding:.36mm 1.2mm; }
+    .month-table thead th{ font-size:7pt; padding:.6mm 1.2mm; }
+    .month-table tfoot td{ font-size:8.2pt; }
+    .brk-grid{ display:grid; grid-template-columns:1fr 1fr; gap:1.2mm; margin-top:0; }
+    .brk-wide{ grid-column:1 / -1; }
+    .brk{ margin-top:0; }
+    .brk-title{ font-size:8.4pt; margin:0 0 .6mm; gap:.4mm 1.2mm; }
+    .brk-tag{ font-size:6.2pt; padding:0 1.2mm; }
+    .item-list{ gap:0 3.4mm; }
+    .item-list li{ font-size:6.9pt; padding:.28mm .4mm; gap:1mm; }
+    .item-list li.fumei{ padding:.25mm .8mm; margin:0; border-radius:1mm; }
+    .item-list li.sum{ font-size:7.6pt; padding-top:.6mm; }
+    .kv div{ font-size:6.8pt; padding:.32mm .4mm; }
+    .kv div.total{ font-size:7.6pt; }
+    .kv-none{ font-size:6.8pt; }
+    .status-list{ display:grid; grid-template-columns:repeat(4, 1fr); gap:0 3mm; margin-top:0; }
+    .status-list li{ padding:.6mm .4mm; gap:.3mm 1.6mm; align-items:center; align-content:flex-start; }
+    .status-list .src{ font-size:7.4pt; min-width:0; }
+    .status-list .detail{ display:none; }
+    .memo-box{ margin-top:.8mm; padding:.8mm 1.6mm; font-size:6.4pt; border-radius:1.3mm; line-height:1.4; }
+    .memo-box p{ margin:0; }
+    .memo-box p:first-child{ display:none; }
+    #statusFoot{ display:none; }
+    tr, li, .tot-box, .brk{ break-inside:avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 52 52" aria-hidden="true">
+        <circle cx="26" cy="26" r="25" fill="#4f7d5b"/>
+        <g fill="#ffffff">
+          <ellipse cx="26" cy="14.5" rx="5" ry="9.5"/>
+          <ellipse cx="26" cy="37.5" rx="5" ry="9.5"/>
+          <ellipse cx="14.5" cy="26" rx="9.5" ry="5"/>
+          <ellipse cx="37.5" cy="26" rx="9.5" ry="5"/>
+          <ellipse cx="17.8" cy="17.8" rx="4.8" ry="8.6" transform="rotate(-45 17.8 17.8)"/>
+          <ellipse cx="34.2" cy="34.2" rx="4.8" ry="8.6" transform="rotate(-45 34.2 34.2)"/>
+          <ellipse cx="34.2" cy="17.8" rx="4.8" ry="8.6" transform="rotate(45 34.2 17.8)"/>
+          <ellipse cx="17.8" cy="34.2" rx="4.8" ry="8.6" transform="rotate(45 17.8 34.2)"/>
+        </g>
+        <circle cx="26" cy="26" r="4.2" fill="#f2d98a"/>
+      </svg>
+      <div class="titles">
+        <h1>白ゆり家計簿〈トータルまとめ〉</h1>
+        <p class="sub">2つの家計簿を自動で合体（見るだけ）</p>
+      </div>
+    </div>
+    <div class="years" role="group" aria-label="年をえらぶ">
+      <button type="button" class="year-btn" data-year="2025" aria-pressed="false">2025年</button>
+      <button type="button" class="year-btn" data-year="2026" aria-pressed="true">2026年</button>
+      <button type="button" class="year-btn" data-year="2027" aria-pressed="false">2027年</button>
+    </div>
+  </header>
+
+  <p class="print-only" id="printHead"></p>
+
+  <div class="safe-badge no-print" role="note">
+    <span class="lock" aria-hidden="true">🔒</span>
+    <span>2つの家計簿から自動読み込み（見るだけ・データは書き換えません）</span>
+  </div>
+
+  <nav class="quick no-print" aria-label="ほかのページを開く">
+    <a class="qbtn primary" href="./shirayuri-kakeibo.html">白ゆり家計簿を開く</a>
+    <a class="qbtn" href="./shishutsu-kakeibo-2-3.html">収支部を開く</a>
+    <button type="button" class="qbtn" id="btnReload">再読み込み</button>
+  </nav>
+  <p class="last-read no-print" id="lastRead" aria-live="polite"></p>
+
+  <div class="warn-banner" id="warnBox" role="alert" hidden></div>
+
+  <main>
+    <!-- ① 年間トータル（4マス） -->
+    <section class="sec" id="secTotals" aria-labelledby="ttlTotals">
+      <h2 class="sec-title" id="ttlTotals"><span id="totYear">2026年</span>のトータル<small>ひと目で分かる4つの数字</small></h2>
+      <div class="tot-grid">
+        <div class="tot-box in" id="box1">
+          <div class="tot-label"><span class="num" aria-hidden="true">①</span><span>収入の合計</span></div>
+          <div class="tot-sub">収支部の「収入の部」</div>
+          <div class="tot-value" id="vIncome">—</div>
+          <span class="pill none" id="pIncome">—</span>
+          <div class="tot-note" id="nIncome"></div>
+          <div class="tot-extra" id="xIncome" hidden></div>
+        </div>
+        <div class="tot-box" id="box2">
+          <div class="tot-label"><span class="num" aria-hidden="true">②</span><span>収支部の支出</span></div>
+          <div class="tot-sub">①〜⑭（⑬ 使途不明金を含む）</div>
+          <div class="tot-value" id="vShishutsu">—</div>
+          <span class="pill none" id="pShishutsu">—</span>
+          <div class="tot-note" id="nShishutsu"></div>
+        </div>
+        <div class="tot-box" id="box3">
+          <div class="tot-label"><span class="num" aria-hidden="true">③</span><span>白ゆり家計簿の生活費</span></div>
+          <div class="tot-sub">食費 ＋ その他の生活費</div>
+          <div class="tot-value" id="vLife">—</div>
+          <span class="pill none" id="pLife">—</span>
+          <div class="tot-note" id="nLife"></div>
+        </div>
+        <div class="tot-box net nodata" id="box4">
+          <div class="net-head">
+            <div class="tot-label"><span class="num" aria-hidden="true">④</span><span>差引（収入 − 収支部支出 − 生活費）</span></div>
+            <span class="net-badge" id="netBadge" hidden>—</span>
+          </div>
+          <div class="net-value" id="vNet">—</div>
+          <div class="tot-note" id="nNet"></div>
+        </div>
+      </div>
+      <p class="tot-foot" id="totFoot"></p>
+    </section>
+
+    <!-- ② 2025年・2026年くらべ -->
+    <section class="sec card" id="secCompare" aria-labelledby="ttlCompare">
+      <h2 class="sec-title" id="ttlCompare">2025年・2026年くらべ<small>年別サマリー</small></h2>
+      <div class="tbl-scroll">
+        <table class="sum-table" id="sumTable" aria-describedby="sumFoot"></table>
+      </div>
+      <p class="sec-foot" id="sumFoot"></p>
+    </section>
+
+    <!-- ③ 月別まとめ表 -->
+    <section class="sec card" id="secMonths" aria-labelledby="ttlMonths">
+      <h2 class="sec-title" id="ttlMonths"><span id="monYear">2026年</span> 月別まとめ<small>1月〜12月＋年間合計</small></h2>
+      <table class="month-table" id="monthTable">
+        <colgroup><col class="c-m"><col class="c-a"><col class="c-b"><col class="c-c"><col class="c-d"></colgroup>
+        <thead>
+          <tr>
+            <th scope="col">月</th>
+            <th scope="col">収支部支出</th>
+            <th scope="col">白ゆり生活費</th>
+            <th scope="col">支出合計</th>
+            <th scope="col">収入</th>
+          </tr>
+        </thead>
+        <tbody id="monthBody"></tbody>
+        <tfoot id="monthFoot"></tfoot>
+      </table>
+      <p class="sec-foot" id="monthNote"></p>
+    </section>
+
+    <!-- ④ 内訳 -->
+    <section class="sec" id="secBreak" aria-labelledby="ttlBreak">
+      <h2 class="sec-title" id="ttlBreak">内訳<small>数字の中身</small></h2>
+      <div class="brk-grid">
+        <div class="card brk brk-wide">
+          <h3 class="brk-title">収支部の支出の内訳（①〜⑭）<span class="brk-tag" id="brkSsTag">—</span></h3>
+          <ul class="item-list" id="brkItems"></ul>
+        </div>
+        <div class="card brk">
+          <h3 class="brk-title">白ゆり家計簿の生活費の内訳<span class="brk-tag" id="brkSrTag">—</span></h3>
+          <dl class="kv" id="brkSr"></dl>
+        </div>
+        <div class="card brk">
+          <h3 class="brk-title">収支部の収入の内訳<span class="brk-tag" id="brkIncTag">—</span></h3>
+          <dl class="kv" id="brkInc"></dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⑤ 読み込みの状態メモ -->
+    <section class="sec card" id="secStatus" aria-labelledby="ttlStatus">
+      <h2 class="sec-title" id="ttlStatus">読み込みの状態メモ<small>中身の正直なご案内</small></h2>
+      <ul class="status-list" id="statusList"></ul>
+      <div class="memo-box">
+        <p><strong>同じSafariで開くと、自動でつながります。</strong>このページは、いま開いているSafariに保存されている2つの家計簿の数字を読み込んで合体しています。</p>
+        <p>ホーム画面のアイコンから開くと、iPadの仕組みで保存場所が別々になることがあり、数字が 0 に見える場合があります。そのときは、Safariでこのページを開き直してみてください。</p>
+      </div>
+      <p class="sec-foot" id="statusFoot"></p>
+    </section>
+
+    <div class="actions no-print">
+      <button type="button" class="btn-print" id="btnPrint">A4横1枚で印刷する</button>
+      <p class="actions-note" id="printNote"></p>
+    </div>
+  </main>
+
+  <footer class="foot">白ゆり家計簿〈トータルまとめ〉 — 見るだけのページです（このページはデータを保存しません）</footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<noscript>
+  <div class="wrap" style="padding-top:20px;">
+    <p class="warn-banner">このページを見るには、ブラウザのJavaScriptを有効にしてください。</p>
+  </div>
+</noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     白ゆり家計簿〈トータルまとめ〉
+     ▼ 読み取り専用（見るだけ）のページです。
+        localStorage は「読む」だけで、保存・削除・変更は一切しません。
+        2つの家計簿ページが保存したデータを、そのまま合体して表示します。
+     ============================================================ */
+
+  var YEARS = [2025, 2026, 2027];
+  var DEFAULT_YEAR = 2026;
+
+  /* ---------- 白ゆり家計簿（shirayuri-kakeibo.html）の保存形 ---------- */
+  var SR_PREFIX = 'shirayuri-kakeibo:v1:';
+  var SR_FOOD_KEYS = ['shushoku', 'fukushoku', 'chomiryo', 'shikohin', 'gaishoku'];
+  var SR_OTHER_KEYS = ['hifuku', 'jukyo', 'kigu', 'hoken', 'kyoiku', 'kyoyo', 'kotsu', 'denwa', 'kosai', 'shokugyo', 'zappi', 'chokin', 'zeikin'];
+
+  /* ---------- 白ゆり家計簿〈収支部〉（shishutsu-kakeibo-2-3.html）の保存形 ---------- */
+  var SS_DATA_KEY = 'shishutsu_kakeibo_v1';
+  var SS_INCOME_KEY = 'shishutsu_kakeibo_income_v1';
+  var NUMS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩', '⑪', '⑫', '⑬', '⑭'];
+  var SS_ITEMS = [
+    ['shakai', '社会保障（税金）'],
+    ['coop', 'COOP（生協）'],
+    ['kokoro', 'こころ（ライトハウス）'],
+    ['holos', 'ホロス'],
+    ['jcb', 'JCB'],
+    ['sezon', 'セゾン（公共料金）'],
+    ['kanri', '管理費'],
+    ['fordays', 'フォーデイズ'],
+    ['iryo', '医療費'],
+    ['kosai', '交際費'],
+    ['keiai', 'ケイアイ'],
+    ['genkin', '現金（和江預）'],
+    ['kakeihi', '使途不明金（その他）'],
+    ['hokenbochi', '保険・墓地管理']
+  ];
+  var SS_ITEM_KEYS = SS_ITEMS.map(function (f) { return f[0]; });
+  var SS_SEZON_KEYS = ['netsu', 'suido', 'denwa', 'nhk'];
+  var SS_HOKEN_KEYS = ['jishin', 'kazai', 'bochi', 'aflac'];
+
+  /* 2025年（令和7年）の実績：手書きの家計簿の確定値（年額のみ） */
+  var REF_2025 = {
+    shakai: 362600, coop: 150045, kokoro: 108664, holos: 94796, jcb: 651105,
+    sezon: 243538, kanri: 486840, fordays: 188540, iryo: 548499, kosai: 555000,
+    keiai: 7800, genkin: 500000, kakeihi: 680000, hokenbochi: 28300
+  };
+  /* 2026年（令和8年）の参考値：手書き年間表の値（年額のみ・入力済み11項目） */
+  var REF_2026 = {
+    shakai: 446600, coop: 163765, kokoro: 117329, holos: 92322, jcb: 537616,
+    sezon: 247616, kanri: 486840, fordays: 128840, iryo: 0, kosai: 490000,
+    keiai: 7800, genkin: 520000, kakeihi: 0, hokenbochi: 0
+  };
+  /* 2026年度（令和8年度）の収入：手書きの収入表の金額（収支部ページと同じ初期値） */
+  var INCOME_DEFAULT = {
+    '2026': {
+      nenkin: [
+        { date: '2/13', amount: 415741 },
+        { date: '4/15', amount: 424928 },
+        { date: '6/15', amount: 434064 },
+        { date: '8/14', amount: 426967 },
+        { date: '10/15', amount: 420767 },
+        { date: '12/15', amount: 421167 }
+      ],
+      other: [
+        { date: '4/4', name: '第一フロンティア（生保・外貨）', amount: 397028 },
+        { date: '4/20頃', name: '第一フロンティア（生保・外貨）', amount: 176063 },
+        { date: '1/4', name: '第一フロンティア（円建）', amount: 82000 },
+        { date: '', name: '選べる安心信託', amount: 1200000 }
+      ]
+    }
+  };
+
+  function $(id) { return document.getElementById(id); }
+  var nf = new Intl.NumberFormat('ja-JP');
+  function fmtN(n) { return nf.format(n); }
+  function yen(n) { return (n < 0 ? '−¥' : '¥') + nf.format(Math.abs(n)); }
+  function signedYen(n) { return (n > 0 ? '+¥' : n < 0 ? '−¥' : '¥') + nf.format(Math.abs(n)); }
+  function toAmount(v) {
+    var n = Number(v);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    return Math.min(Math.round(n), 9999999999);
+  }
+  function clockStr(d) {
+    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2);
+  }
+  function dateStr(d) { return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
+
+  /* ---------- 読み込み（読むだけ） ---------- */
+  var storageOK = true;
+  var readProblems = [];
+
+  function readKey(key) {
+    var raw;
+    try {
+      raw = window.localStorage.getItem(key);
+    } catch (err) {
+      storageOK = false;
+      return null;
+    }
+    if (raw === null || raw === undefined || raw === '') return null;
+    try {
+      return JSON.parse(raw);
+    } catch (err2) {
+      readProblems.push(key);
+      return null;
+    }
+  }
+
+  function blankMonths() {
+    var a = [], m;
+    for (m = 0; m <= 12; m++) a.push(null);
+    return a;
+  }
+
+  /* 白ゆり家計簿：地域の生活費（食費＋その他の支出）と、収入（参考） */
+  function loadShirayuri(year) {
+    var out = {
+      months: blankMonths(), foodTotal: 0, otherTotal: 0, expenseTotal: 0,
+      incomeTotal: 0, activeMonths: 0, hasAny: false
+    };
+    var obj = readKey(SR_PREFIX + year);
+    if (!obj || typeof obj !== 'object' || !obj.months || typeof obj.months !== 'object') return out;
+    var m, i;
+    for (m = 1; m <= 12; m++) {
+      var sm = obj.months[String(m)];
+      out.months[m] = { food: 0, other: 0, expense: 0, income: 0 };
+      if (!sm || typeof sm !== 'object') continue;
+      var food = 0, other = 0;
+      for (i = 0; i < SR_FOOD_KEYS.length; i++) food += toAmount(sm[SR_FOOD_KEYS[i]]);
+      for (i = 0; i < SR_OTHER_KEYS.length; i++) other += toAmount(sm[SR_OTHER_KEYS[i]]);
+      var inc = toAmount(sm.income);
+      var exp = food + other;
+      out.months[m] = { food: food, other: other, expense: exp, income: inc };
+      out.foodTotal += food;
+      out.otherTotal += other;
+      out.expenseTotal += exp;
+      out.incomeTotal += inc;
+      if (exp > 0 || inc > 0) out.activeMonths++;
+    }
+    out.hasAny = out.activeMonths > 0;
+    return out;
+  }
+
+  /* 収支部：1か月分の計算（shishutsu-kakeibo-2-3.html と同じ計算） */
+  function ssCalcMonth(md) {
+    md = md || {};
+    var items = (md.items && typeof md.items === 'object') ? md.items : {};
+    var sez = (md.sezon && typeof md.sezon === 'object') ? md.sezon : {};
+    var hok = (md.hoken && typeof md.hoken === 'object') ? md.hoken : {};
+    var memos = (md.memos && typeof md.memos === 'object') ? md.memos : {};
+    var hokenManual = !!md.hokenManual;
+    var vals = {}, i, k, total = 0, has = false;
+    for (i = 0; i < SS_ITEM_KEYS.length; i++) { k = SS_ITEM_KEYS[i]; vals[k] = toAmount(items[k]); }
+    var hokenSub = 0;
+    for (i = 0; i < SS_HOKEN_KEYS.length; i++) hokenSub += toAmount(hok[SS_HOKEN_KEYS[i]]);
+    if (!hokenManual) vals.hokenbochi = hokenSub;
+    for (i = 0; i < SS_ITEM_KEYS.length; i++) {
+      k = SS_ITEM_KEYS[i];
+      total += vals[k];
+      if (vals[k] > 0) has = true;
+    }
+    if (!has) for (k in sez) if (toAmount(sez[k]) > 0) { has = true; break; }
+    if (!has) for (k in hok) if (toAmount(hok[k]) > 0) { has = true; break; }
+    if (!has) for (k in memos) if (typeof memos[k] === 'string' && memos[k].replace(/\s+/g, '') !== '') { has = true; break; }
+    return { vals: vals, total: total, has: has };
+  }
+
+  function refTotals(refItems) {
+    var vals = {}, total = 0, i, k;
+    for (i = 0; i < SS_ITEM_KEYS.length; i++) { k = SS_ITEM_KEYS[i]; vals[k] = refItems[k] || 0; total += vals[k]; }
+    return { vals: vals, total: total };
+  }
+  var REF_TOTALS = { '2025': refTotals(REF_2025), '2026': refTotals(REF_2026) };
+
+  function zeroVals() {
+    var v = {}, i;
+    for (i = 0; i < SS_ITEM_KEYS.length; i++) v[SS_ITEM_KEYS[i]] = 0;
+    return v;
+  }
+
+  /* 収支部の支出：月ごとの入力があればそれを、無ければ手書き年間表の参考値（2026）／実績（2025）を使う */
+  function loadShishutsuYear(year) {
+    var yk = String(year);
+    if (year === 2025) {
+      var t25 = REF_TOTALS['2025'];
+      return { mode: 'actual2025', months: blankMonths(), totals: t25.vals, total: t25.total, active: 0, annualOnly: true };
+    }
+    var out = { mode: 'empty', months: blankMonths(), totals: zeroVals(), total: 0, active: 0, annualOnly: false };
+    var obj = readKey(SS_DATA_KEY);
+    var yo = (obj && obj.years && typeof obj.years === 'object') ? obj.years[yk] : null;
+    var mo = (yo && yo.months && typeof yo.months === 'object') ? yo.months : null;
+    if (mo) {
+      var m, i;
+      for (m = 1; m <= 12; m++) {
+        var md = mo[String(m)];
+        if (!md || typeof md !== 'object') continue;
+        var c = ssCalcMonth(md);
+        out.months[m] = c;
+        if (c.has) out.active++;
+        for (i = 0; i < SS_ITEM_KEYS.length; i++) out.totals[SS_ITEM_KEYS[i]] += c.vals[SS_ITEM_KEYS[i]];
+        out.total += c.total;
+      }
+      if (out.total > 0) {
+        out.mode = 'input';
+        return out;
+      }
+    }
+    if (REF_TOTALS[yk]) {
+      var tr = REF_TOTALS[yk];
+      return { mode: 'ref', months: blankMonths(), totals: tr.vals, total: tr.total, active: 0, annualOnly: true };
+    }
+    /* 2027年など：入力なし */
+    out.totals = zeroVals();
+    out.total = 0;
+    out.active = 0;
+    return out;
+  }
+
+  /* 収支部の「収入の部」 */
+  function sanitizeIncome(inc) {
+    var out = { nenkin: [], other: [] }, i, e;
+    var nk = (inc.nenkin && typeof inc.nenkin === 'object') ? inc.nenkin : [];
+    for (i = 0; i < 6; i++) {
+      e = (nk[i] && typeof nk[i] === 'object') ? nk[i] : {};
+      out.nenkin.push({ date: typeof e.date === 'string' ? e.date : '', amount: toAmount(e.amount) });
+    }
+    var ok = (inc.other && typeof inc.other === 'object') ? inc.other : [];
+    var on = Math.max(4, Math.min(ok.length, 10));
+    for (i = 0; i < on; i++) {
+      e = (ok[i] && typeof ok[i] === 'object') ? ok[i] : {};
+      out.other.push({ date: typeof e.date === 'string' ? e.date : '', amount: toAmount(e.amount) });
+    }
+    return out;
+  }
+
+  function monthFromDate(s) {
+    var mt = /^\s*(\d{1,2})\s*(?:[\/／月.\-])/.exec(String(s || ''));
+    if (!mt) return 0;
+    var m = Number(mt[1]);
+    return (m >= 1 && m <= 12) ? m : 0;
+  }
+
+  function loadIncome(year) {
+    var yk = String(year);
+    var source = 'blank', inc = null;
+    var obj = readKey(SS_INCOME_KEY);
+    if (obj && obj.years && typeof obj.years === 'object' && obj.years[yk] && typeof obj.years[yk] === 'object') {
+      inc = sanitizeIncome(obj.years[yk]);
+      source = 'stored';
+    } else if (INCOME_DEFAULT[yk]) {
+      inc = sanitizeIncome(INCOME_DEFAULT[yk]);
+      source = 'default';
+    }
+    var out = {
+      source: source, nenkin: 0, other: 0, total: 0,
+      monthly: {}, monthlyTotal: 0, undated: 0, hasMonthly: false
+    };
+    if (!inc) return out;
+    var i, m;
+    for (i = 0; i < inc.nenkin.length; i++) {
+      out.nenkin += inc.nenkin[i].amount;
+      m = monthFromDate(inc.nenkin[i].date);
+      if (m && inc.nenkin[i].amount > 0) out.monthly[m] = (out.monthly[m] || 0) + inc.nenkin[i].amount;
+    }
+    for (i = 0; i < inc.other.length; i++) {
+      out.other += inc.other[i].amount;
+      m = monthFromDate(inc.other[i].date);
+      if (m && inc.other[i].amount > 0) out.monthly[m] = (out.monthly[m] || 0) + inc.other[i].amount;
+    }
+    out.total = out.nenkin + out.other;
+    for (m = 1; m <= 12; m++) out.monthlyTotal += out.monthly[m] || 0;
+    out.undated = out.total - out.monthlyTotal;
+    out.hasMonthly = out.monthlyTotal > 0;
+    return out;
+  }
+
+  function buildYear(year, sr, ss, inc) {
+    var expenseTotal = ss.total + sr.expenseTotal;
+    var hasIncome = inc.total > 0;
+    return {
+      year: year, sr: sr, ss: ss, inc: inc,
+      expenseTotal: expenseTotal, hasIncome: hasIncome,
+      net: hasIncome ? (inc.total - expenseTotal) : null
+    };
+  }
+
+  var model = null;
+  var lastLoaded = null;
+
+  function loadAll() {
+    readProblems = [];
+    var years = {};
+    var i, y;
+    for (i = 0; i < YEARS.length; i++) {
+      y = YEARS[i];
+      years[y] = buildYear(y, loadShirayuri(y), loadShishutsuYear(y), loadIncome(y));
+    }
+    model = { years: years };
+    lastLoaded = new Date();
+  }
+
+  /* ---------- 状態の言葉 ---------- */
+  function ssStatus(ss) {
+    if (ss.mode === 'actual2025') {
+      return { tone: 'ok', text: '2025年の実績（手書き帳簿）', detail: '2025年の手書き帳簿に書かれていた1年分の確定値です（年額のみ）。月ごとの内訳はありません。' };
+    }
+    if (ss.mode === 'ref') {
+      return { tone: 'ref', text: '手書き年間表の参考値', detail: '2026年の手書き年間表に書かれていた金額です（年額のみ）。⑨医療費・⑬使途不明金（その他）・⑭保険・墓地管理は、手書き表では空欄でした。' };
+    }
+    if (ss.mode === 'input') {
+      return { tone: 'ok', text: '入力済み（' + ss.active + 'か月分）', detail: '収支部のページで月ごとに入力された数字の合計です（' + ss.active + 'か月分）。' };
+    }
+    return { tone: 'none', text: '未入力（¥0）', detail: 'この年は、まだ収支部のページに月ごとの入力がありません。' };
+  }
+  function incStatus(inc) {
+    if (inc.source === 'default') {
+      return { tone: 'ref', text: '手書き収入表の金額', detail: '2026年度の手書きの収入表に書かれていた金額（参考値）です。収支部の「収入の部」で直せます。' };
+    }
+    if (inc.source === 'stored') {
+      return { tone: 'ok', text: '入力済み（収入の部）', detail: '収支部の「収入の部」に入力された金額です。' };
+    }
+    return { tone: 'none', text: '未入力（¥0）', detail: 'この年は、まだ収支部の「収入の部」に数字が入っていません。' };
+  }
+  function srStatus(sr) {
+    if (sr.activeMonths > 0) {
+      return { tone: 'ok', text: '入力済み（' + sr.activeMonths + 'か月分）', detail: '白ゆり家計簿に月ごとに入力された「食費」と「そのほかの支出」の合計です（' + sr.activeMonths + 'か月分）。' };
+    }
+    return { tone: 'none', text: '未入力（¥0）', detail: 'この年は、まだ白ゆり家計簿に生活費の入力がありません。' };
+  }
+  function srIncomeStatus(sr) {
+    if (sr.incomeTotal > 0) {
+      return { tone: 'ok', text: '入力あり', detail: '白ゆり家計簿の「収入」にも入力があります（' + yen(sr.incomeTotal) + '）。参考として主な収入の下に表示していますが、④差引の計算には入れていません。' };
+    }
+    return { tone: 'none', text: '入力なし', detail: '白ゆり家計簿の「収入」には、この年の入力はありません。' };
+  }
+  function shortSs(ss) {
+    if (ss.mode === 'actual2025') return '実績（年額のみ）';
+    if (ss.mode === 'ref') return '参考値（年額のみ）';
+    if (ss.mode === 'input') return '入力済み（' + ss.active + 'か月分）';
+    return '未入力（¥0）';
+  }
+  function shortSr(sr) {
+    return sr.activeMonths > 0 ? '入力済み（' + sr.activeMonths + 'か月分）' : '未入力（¥0）';
+  }
+  function shortInc(inc) {
+    if (inc.source === 'default') return '手書き収入表の金額';
+    if (inc.source === 'stored') return '入力済み';
+    return '未入力（¥0）';
+  }
+
+  /* ---------- 描画 ---------- */
+  var state = { year: DEFAULT_YEAR };
+
+  function pillHtml(st) {
+    return '<span class="pill ' + st.tone + '">' + st.text + '</span>';
+  }
+  function setPill(id, st) {
+    var el = $(id);
+    el.className = 'pill ' + st.tone;
+    el.textContent = st.text;
+  }
+
+  function renderWarn() {
+    var el = $('warnBox');
+    if (!storageOK) {
+      el.hidden = false;
+      el.textContent = 'このブラウザでは、家計簿の保存データを読み込めませんでした。Safariで開き直すか、お母様のiPadのSafariで開いてみてください。';
+      return;
+    }
+    if (readProblems.length > 0) {
+      el.hidden = false;
+      el.textContent = '保存データの一部が読み取れませんでした。家計簿のページを一度開いてから「再読み込み」を押してみてください。';
+      return;
+    }
+    el.hidden = true;
+    el.textContent = '';
+  }
+
+  function renderYearButtons() {
+    var btns = document.querySelectorAll('.year-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var y = Number(btns[i].getAttribute('data-year'));
+      var on = (y === state.year);
+      btns[i].classList.toggle('active', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function renderTotals() {
+    var yr = model.years[state.year];
+    var ss = yr.ss, sr = yr.sr, inc = yr.inc;
+    $('totYear').textContent = state.year + '年';
+
+    /* ① 収入 */
+    var stInc = incStatus(inc);
+    $('vIncome').textContent = yr.hasIncome ? yen(inc.total) : '¥0';
+    setPill('pIncome', stInc);
+    $('nIncome').textContent = inc.source === 'default'
+      ? '2026年度の手書き収入表の金額です（年金とその他）'
+      : (inc.source === 'stored' ? '「収入の部」に入力された金額です' : 'まだ入力がありません（¥0）');
+    var xi = $('xIncome');
+    if (sr.incomeTotal > 0) {
+      xi.hidden = false;
+      xi.textContent = '白ゆり家計簿の収入にも入力があります：' + yen(sr.incomeTotal) + '（参考・差引には入れていません）';
+    } else {
+      xi.hidden = true;
+      xi.textContent = '';
+    }
+
+    /* ② 収支部の支出 */
+    var stSs = ssStatus(ss);
+    $('vShishutsu').textContent = yen(ss.total);
+    setPill('pShishutsu', stSs);
+    $('nShishutsu').textContent = ss.mode === 'actual2025'
+      ? '手書き帳簿の1年分の合計（年額のみ）'
+      : (ss.mode === 'ref' ? '手書き年間表の1年分の合計（年額のみ・参考）'
+        : (ss.mode === 'input' ? '月ごとの入力 ' + ss.active + 'か月分の合計' : 'まだ入力がありません（¥0）'));
+
+    /* ③ 白ゆり家計簿の生活費 */
+    var stSr = srStatus(sr);
+    $('vLife').textContent = yen(sr.expenseTotal);
+    setPill('pLife', stSr);
+    $('nLife').textContent = sr.activeMonths > 0
+      ? '食費 ' + yen(sr.foodTotal) + ' ＋ その他 ' + yen(sr.otherTotal)
+      : '白ゆり家計簿には、まだ生活費の入力がありません（¥0）';
+
+    /* ④ 差引 */
+    var box = $('box4');
+    var badge = $('netBadge');
+    box.classList.remove('plus', 'minus', 'nodata');
+    if (!yr.hasIncome) {
+      box.classList.add('nodata');
+      badge.hidden = true;
+      $('vNet').textContent = '—';
+      $('nNet').textContent = yr.expenseTotal > 0
+        ? '収入がまだ入っていないので、差引は出せません（支出の合計は ' + yen(yr.expenseTotal) + ' です）'
+        : 'まだ収入も支出も入っていません';
+    } else {
+      var n = yr.net;
+      if (n > 0) {
+        box.classList.add('plus');
+        badge.hidden = false;
+        badge.className = 'net-badge plus';
+        badge.textContent = '黒字（＋）';
+      } else if (n < 0) {
+        box.classList.add('minus');
+        badge.hidden = false;
+        badge.className = 'net-badge minus';
+        badge.textContent = '赤字（−）';
+      } else {
+        badge.hidden = true;
+      }
+      $('vNet').textContent = signedYen(n);
+      $('nNet').textContent = n > 0
+        ? '収入のほうが ' + yen(n) + ' 多いです（黒字）'
+        : (n < 0 ? '支出のほうが ' + yen(-n) + ' 多いです（赤字）' : '収入と支出がちょうど同じです');
+    }
+
+    /* 下の注記 */
+    var parts = [];
+    if (ss.mode === 'ref') parts.push('2026年の収支部の支出は、手書き年間表の参考値です（⑨医療費・⑬使途不明金（その他）・⑭保険・墓地管理は手書き表で空欄）。');
+    if (ss.mode === 'actual2025') parts.push('2025年の収支部の支出は、手書き帳簿の実績（年額）です。');
+    if (inc.source === 'default') parts.push('収入は、2026年度の手書き収入表の金額です。');
+    if (sr.activeMonths === 0) parts.push('白ゆり家計簿には、まだ生活費の入力がありません（¥0）。');
+    parts.push('計算：④差引 ＝ ①収入 − ②収支部の支出 − ③白ゆり家計簿の生活費');
+    $('totFoot').textContent = parts.join(' ');
+  }
+
+  function compareRow(label, a, b, opts) {
+    opts = opts || {};
+    var cur = state.year;
+    var i, html = '';
+    var vals = [a, b];
+    var cols = [2025, 2026];
+    html += '<tr' + (opts.cls ? ' class="' + opts.cls + '"' : '') + '><th class="rowh" scope="row">' + label + '</th>';
+    for (i = 0; i < 2; i++) {
+      var v = vals[i];
+      var cls = [];
+      if (cols[i] === cur) cls.push('cur');
+      if (v === null || v === undefined) {
+        cls.push('dash');
+        html += '<td class="' + cls.join(' ') + '">—</td>';
+      } else {
+        if (opts.signed && v > 0) cls.push('plus');
+        if (opts.signed && v < 0) cls.push('minus');
+        html += '<td' + (cls.length ? ' class="' + cls.join(' ') + '"' : '') + '>' + (opts.signed ? signedYen(v) : yen(v)) + '</td>';
+      }
+    }
+    var d = (a === null || a === undefined || b === null || b === undefined) ? null : (b - a);
+    if (d === null) {
+      html += '<td class="dash">—</td>';
+    } else if (d === 0) {
+      html += '<td>±¥0</td>';
+    } else {
+      var good = (d > 0) === !!opts.goodUp;
+      html += '<td class="' + (good ? 'good' : 'bad') + '">' + signedYen(d) + '</td>';
+    }
+    html += '</tr>';
+    return html;
+  }
+
+  function renderCompare() {
+    var y25 = model.years[2025], y26 = model.years[2026];
+    var cur = state.year;
+    var html = '<colgroup><col class="s-c1"><col class="s-c2"><col class="s-c3"><col class="s-c4"></colgroup>';
+    html += '<thead><tr>'
+      + '<th class="rowh" scope="col">項目</th>'
+      + '<th scope="col"' + (cur === 2025 ? ' class="cur"' : '') + '>2025年</th>'
+      + '<th scope="col"' + (cur === 2026 ? ' class="cur"' : '') + '>2026年</th>'
+      + '<th scope="col">増減（2026−2025）</th>'
+      + '</tr></thead><tbody>';
+    html += compareRow('① 収入', y25.hasIncome ? y25.inc.total : null, y26.hasIncome ? y26.inc.total : null, { goodUp: true });
+    html += compareRow('② 収支部の支出', y25.ss.total, y26.ss.total, { goodUp: false });
+    html += compareRow('③ 白ゆり家計簿の生活費', y25.sr.expenseTotal, y26.sr.expenseTotal, { goodUp: false });
+    html += compareRow('支出合計（②＋③）', y25.expenseTotal, y26.expenseTotal, { goodUp: false, cls: 'mid' });
+    html += compareRow('④ 差引（①−②−③）', y25.net, y26.net, { signed: true, goodUp: true, cls: 'netrow' });
+    html += '</tbody>';
+    $('sumTable').innerHTML = html;
+
+    $('sumFoot').textContent =
+      '2025年：支出＝' + shortSs(y25.ss) + '／生活費＝' + shortSr(y25.sr) + '／収入＝' + shortInc(y25.inc) + '。 '
+      + '2026年：支出＝' + shortSs(y26.ss) + '／生活費＝' + shortSr(y26.sr) + '／収入＝' + shortInc(y26.inc) + '。';
+  }
+
+  function renderMonthTable() {
+    var yr = model.years[state.year];
+    var ss = yr.ss, sr = yr.sr, inc = yr.inc;
+    $('monYear').textContent = state.year + '年';
+    var html = '', m;
+    for (m = 1; m <= 12; m++) {
+      var ssHas = (ss.mode === 'input' && ss.months[m] && ss.months[m].total > 0);
+      var ssV = ssHas ? ss.months[m].total : 0;
+      var srHas = (sr.months[m] && sr.months[m].expense > 0);
+      var srV = srHas ? sr.months[m].expense : 0;
+      var incV = inc.monthly[m] || 0;
+      var anyRow = ssHas || srHas;
+      html += '<tr>';
+      html += '<td>' + m + '月</td>';
+      html += ssHas ? '<td>' + yen(ssV) + '</td>' : '<td class="dash">—</td>';
+      html += srHas ? '<td>' + yen(srV) + '</td>' : '<td class="dash">—</td>';
+      html += anyRow ? '<td class="strong">' + yen(ssV + srV) + '</td>' : '<td class="dash">—</td>';
+      html += incV > 0 ? '<td>' + yen(incV) + '</td>' : '<td class="dash">—</td>';
+      html += '</tr>';
+    }
+    $('monthBody').innerHTML = html;
+
+    /* 月別の収入データがある年だけ「収入」の列を出す */
+    $('monthTable').classList.toggle('no-inc', !inc.hasMonthly);
+
+    var mark = ss.annualOnly ? '※' : '';
+    var tf = '<tr>'
+      + '<td>年間合計</td>'
+      + '<td>' + yen(ss.total) + mark + '</td>'
+      + '<td>' + yen(sr.expenseTotal) + '</td>'
+      + '<td>' + yen(yr.expenseTotal) + '</td>'
+      + '<td>' + yen(inc.total) + '</td>'
+      + '</tr>';
+    $('monthFoot').innerHTML = tf;
+
+    var notes = [];
+    if (ss.annualOnly) {
+      notes.push((state.year === 2025 ? '2025年の実績' : '手書き年間表の参考値') + 'は年額（1年分の合計）だけのため、※の収支部支出は月ごとの欄が「—」です。収支部のページで月ごとに入力すると、ここに月別の数字が出ます。');
+    }
+    if (inc.undated > 0 && inc.hasMonthly) {
+      notes.push('日付の書かれていない収入（' + yen(inc.undated) + '）は、月別の欄には入れず、年間合計にだけ含めています。');
+    } else if (inc.total > 0 && !inc.hasMonthly) {
+      notes.push('収入には日付の記録がないため、月別の欄は「—」で、年間合計にだけ入れています。');
+    }
+    if (inc.total === 0) notes.push('収入はまだ入力されていません（年間合計 ¥0）。');
+    if (sr.activeMonths === 0) notes.push('白ゆり家計簿の生活費は、まだ入力されていません（年間合計 ¥0）。');
+    notes.push('「—」は、その月の入力がないところです。');
+    $('monthNote').textContent = notes.join(' ');
+  }
+
+  function renderBreakdown() {
+    var yr = model.years[state.year];
+    var ss = yr.ss, sr = yr.sr, inc = yr.inc;
+    var i, html;
+
+    /* 収支部の支出の内訳 */
+    var stSs = ssStatus(ss);
+    $('brkSsTag').className = 'brk-tag ' + (stSs.tone === 'none' ? 'none' : (stSs.tone === 'ref' ? 'ref' : ''));
+    $('brkSsTag').textContent = shortSs(ss);
+    if (ss.mode === 'empty') {
+      html = '<li class="none-item">この年の収支部の支出は、まだ入力されていません（¥0）。</li>';
+    } else {
+      html = '';
+      for (i = 0; i < SS_ITEMS.length; i++) {
+        var k = SS_ITEMS[i][0];
+        var v = ss.totals[k] || 0;
+        var cls = (k === 'kakeihi' ? 'fumei ' : '') + (v === 0 ? 'zero' : '');
+        html += '<li' + (cls ? ' class="' + cls.trim() + '"' : '') + '>'
+          + '<span class="no">' + NUMS[i] + '</span>'
+          + '<span class="nm">' + SS_ITEMS[i][1] + '</span>'
+          + '<span class="amt">' + yen(v) + '</span>'
+          + '</li>';
+      }
+      html += '<li class="sum"><span class="nm">合計（①〜⑭）</span><span class="amt">' + yen(ss.total) + '</span></li>';
+    }
+    $('brkItems').innerHTML = html;
+
+    /* 白ゆり家計簿の生活費の内訳 */
+    var stSr = srStatus(sr);
+    $('brkSrTag').className = 'brk-tag ' + (stSr.tone === 'none' ? 'none' : '');
+    $('brkSrTag').textContent = shortSr(sr);
+    if (sr.activeMonths === 0) {
+      $('brkSr').innerHTML = '<p class="kv-none">この年の白ゆり家計簿には、まだ生活費の入力がありません（¥0）。</p>';
+    } else {
+      $('brkSr').innerHTML =
+        '<div><dt>食費（主食・副食・調味料・嗜好品・外食・給食）</dt><dd>' + yen(sr.foodTotal) + '</dd></div>'
+        + '<div><dt>そのほかの支出（被服〜税金 13項目）</dt><dd>' + yen(sr.otherTotal) + '</dd></div>'
+        + '<div class="total"><dt>生活費 合計（食費＋その他）</dt><dd>' + yen(sr.expenseTotal) + '</dd></div>';
+    }
+
+    /* 収支部の収入の内訳 */
+    $('brkIncTag').className = 'brk-tag ' + (inc.source === 'default' ? 'ref' : (inc.source === 'blank' ? 'none' : ''));
+    $('brkIncTag').textContent = shortInc(inc);
+    if (inc.total === 0) {
+      $('brkInc').innerHTML = '<p class="kv-none">この年の収入は、まだ入っていません（¥0）。</p>';
+    } else {
+      html = '<div><dt>基礎年金・共済年金</dt><dd>' + yen(inc.nenkin) + '</dd></div>'
+        + '<div><dt>その他の収入</dt><dd>' + yen(inc.other) + '</dd></div>';
+      if (inc.undated > 0) html += '<div><dt>うち日付のない収入</dt><dd>' + yen(inc.undated) + '</dd></div>';
+      html += '<div class="total"><dt>収入 合計</dt><dd>' + yen(inc.total) + '</dd></div>';
+      $('brkInc').innerHTML = html;
+    }
+  }
+
+  function renderStatus() {
+    var yr = model.years[state.year];
+    var rows = [
+      { name: '白ゆり家計簿〈収支部〉 支出', st: ssStatus(yr.ss) },
+      { name: '収支部「収入の部」', st: incStatus(yr.inc) },
+      { name: '白ゆり家計簿 生活費', st: srStatus(yr.sr) },
+      { name: '白ゆり家計簿 収入（参考）', st: srIncomeStatus(yr.sr) }
+    ];
+    var html = '', i;
+    for (i = 0; i < rows.length; i++) {
+      html += '<li>'
+        + '<span class="src">' + rows[i].name + '</span>'
+        + pillHtml(rows[i].st)
+        + '<span class="detail">' + rows[i].st.detail + '</span>'
+        + '</li>';
+    }
+    $('statusList').innerHTML = html;
+    $('statusFoot').textContent = 'このページは見るだけです。ここから数字を変えたり、保存したりすることはありません。金額を直すときは「白ゆり家計簿」か「収支部」のページでお願いします。';
+  }
+
+  function renderAll() {
+    renderWarn();
+    renderYearButtons();
+    renderTotals();
+    renderCompare();
+    renderMonthTable();
+    renderBreakdown();
+    renderStatus();
+    $('printNote').textContent = '（いま選んでいる年：' + state.year + '年 を、A4横1枚に印刷します）';
+    $('printHead').textContent = state.year + '年のまとめ ／ 印刷日 ' + dateStr(new Date());
+    $('lastRead').textContent = '最終読み込み：' + clockStr(lastLoaded) + '（数字を読むだけ・保存はしません）';
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.hidden = true; }, 1900);
+  }
+
+  function refresh(showToast) {
+    loadAll();
+    renderAll();
+    if (showToast) toast('読み込み直しました（' + clockStr(lastLoaded) + '）');
+  }
+
+  function bindEvents() {
+    var btns = document.querySelectorAll('.year-btn');
+    var i;
+    for (i = 0; i < btns.length; i++) {
+      btns[i].addEventListener('click', function () {
+        var y = Number(this.getAttribute('data-year'));
+        if (YEARS.indexOf(y) === -1) return;
+        state.year = y;
+        renderAll();
+      });
+    }
+    $('btnReload').addEventListener('click', function () { refresh(true); });
+    $('btnPrint').addEventListener('click', function () { window.print(); });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) refresh(false);
+    });
+    window.addEventListener('focus', function () { refresh(false); });
+    window.addEventListener('pageshow', function (e) { if (e && e.persisted) refresh(false); });
+  }
+
+  function init() {
+    try { window.localStorage.getItem('__shirayuri_total_probe__'); } catch (err) { storageOK = false; }
+    bindEvents();
+    refresh(false);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
