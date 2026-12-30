@@ -1,0 +1,2447 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="収支部 家計簿">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#edf4ec">
+<meta name="description" content="白ゆり家計簿の〈収支部〉。①〜⑭の毎月の入力、1年の見比べ（2025年実績・2026年参考値つき）、公共料金くらべ（自動計算）。入力した数字はこの端末の中だけに保存されます。">
+<title>白ゆり家計簿〈収支部〉｜毎月の入力と1年まとめ（自動計算）</title>
+<style>
+  :root{
+    --bg:#edf4ec;
+    --card:#ffffff;
+    --ink:#222222;
+    --ink-soft:#40564a;
+    --green:#4f7d5b;
+    --green-2:#6e9d79;
+    --green-deep:#2f5a3c;
+    --green-pale:#e8f2e9;
+    --green-line:#cfe0d1;
+    --line:#e8f0e7;
+    --danger:#b3342a;
+    --radius:20px;
+    --shadow:0 2px 4px rgba(40,70,50,.05), 0 10px 26px rgba(40,70,50,.06);
+  }
+  *{ box-sizing:border-box; }
+  [hidden]{ display:none !important; }
+  html{ -webkit-text-size-adjust:100%; }
+  html, body{ margin:0; padding:0; }
+  body{
+    font-family:"Hiragino Sans", "Hiragino Maru Gothic ProN", "Hiragino Kaku Gothic ProN", "Yu Gothic", "YuGothic", "Meiryo", sans-serif;
+    font-size:19px;
+    line-height:1.6;
+    color:var(--ink);
+    background-color:var(--bg);
+    background-image:linear-gradient(180deg, #e2ede1 0%, #edf4ec 320px);
+    background-repeat:no-repeat;
+    padding-bottom:calc(128px + env(safe-area-inset-bottom));
+    font-variant-numeric:tabular-nums;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (min-width:700px){ body{ font-size:20px; } }
+  body[data-tab="summary"], body[data-tab="utility"], body[data-tab="income"]{ padding-bottom:calc(44px + env(safe-area-inset-bottom)); }
+  body.typing{ padding-bottom:calc(44px + env(safe-area-inset-bottom)); }
+  body.typing .bottom-nav{ display:none; }
+  body.modal-open{ overflow:hidden; }
+  button{
+    font-family:inherit;
+    -webkit-appearance:none;
+    appearance:none;
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+  }
+  output{ font-variant-numeric:tabular-nums; }
+
+  .wrap{ max-width:760px; margin:0 auto; padding:0 16px; }
+
+  /* ---------- ヘッダー ---------- */
+  .top{
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    gap:10px 16px;
+    padding-top:calc(16px + env(safe-area-inset-top));
+    padding-bottom:8px;
+  }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .logo{ width:52px; height:52px; flex:none; filter:drop-shadow(0 2px 4px rgba(47,90,60,.22)); }
+  h1{ margin:0; font-size:27px; font-weight:900; letter-spacing:.05em; color:var(--green-deep); line-height:1.25; }
+  .sub{ margin:2px 0 0; font-size:14.5px; font-weight:700; letter-spacing:.04em; color:var(--green); }
+  .years{ display:flex; gap:8px; align-items:center; }
+  .year-btn{
+    min-height:52px; padding:0 16px; border-radius:14px;
+    border:2px solid #b9d2be; background:#fff; color:var(--green-deep);
+    font-size:19px; font-weight:800; cursor:pointer; letter-spacing:.01em;
+  }
+  .year-btn.active{ background:var(--green); border-color:var(--green); color:#fff; box-shadow:0 4px 12px rgba(79,125,91,.28); }
+  .year-btn:not(.active):active{ transform:scale(.97); }
+
+  .local-note{
+    display:flex; align-items:flex-start; gap:8px;
+    margin:4px 0 8px; padding:10px 14px;
+    background:#f4f9f3; border:1px solid #d3e3d4; border-radius:14px;
+    color:#35513d; font-size:15.5px; line-height:1.55; font-weight:600;
+  }
+  .local-note .lock{ flex:none; margin-top:3px; }
+  .warn-banner{
+    margin:8px 0; padding:12px 14px; border-radius:14px;
+    background:#fff4e1; border:1.5px solid #e3c185; color:#7a4c0c;
+    font-size:16px; font-weight:700; line-height:1.6;
+  }
+
+  /* ---------- タブ ---------- */
+  .tabbar{
+    position:sticky; top:0; z-index:30;
+    padding:8px 0 10px;
+    background:rgba(237,244,236,.95);
+    -webkit-backdrop-filter:blur(8px);
+    backdrop-filter:blur(8px);
+  }
+  .tabs{
+    display:flex; gap:6px; padding:5px;
+    background:#d9e8da; border:1px solid #c6d9c9; border-radius:18px;
+  }
+  .tab{
+    flex:1; min-height:56px; border:none; border-radius:14px; padding:4px 4px;
+    background:transparent; color:#35573f; font-size:17.5px; font-weight:800;
+    cursor:pointer; line-height:1.3;
+  }
+  @media (min-width:700px){ .tab{ font-size:18.5px; } }
+  .tab[aria-selected="true"]{ background:#fff; color:var(--green-deep); box-shadow:0 2px 8px rgba(40,70,50,.14); }
+
+  /* ---------- 月の選択 ---------- */
+  .month-grid{
+    display:grid; grid-template-columns:repeat(6, 1fr); gap:10px;
+    margin:14px 0 4px;
+    scroll-margin-top:96px;
+  }
+  @media (max-width:620px){ .month-grid{ grid-template-columns:repeat(4, 1fr); } }
+  @media (max-width:380px){ .month-grid{ grid-template-columns:repeat(3, 1fr); } }
+  .month-btn{
+    position:relative; min-height:60px; border-radius:15px;
+    border:2px solid #c3d8c6; background:#fff; color:#2b3a31;
+    font-size:21px; font-weight:800; cursor:pointer;
+    box-shadow:0 2px 6px rgba(50,80,60,.05);
+  }
+  .month-btn .m-num{ position:relative; z-index:1; }
+  .month-btn .mark{
+    position:absolute; top:5px; right:6px; width:22px; height:22px;
+    border-radius:50%; background:#dcefdc; color:#2f7a48;
+    font-size:14px; font-weight:900; line-height:22px; text-align:center;
+  }
+  .month-btn.has-data{ border-color:#8db697; }
+  .month-btn.active{ background:var(--green); border-color:var(--green); color:#fff; box-shadow:0 6px 14px rgba(79,125,91,.3); }
+  .month-btn.active .mark{ background:#ffffff; color:#2f7a48; }
+  .month-btn:active{ transform:scale(.97); }
+
+  .month-head{ display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:6px 10px; margin:18px 2px 2px; }
+  .month-head h2{ margin:0; font-size:30px; font-weight:900; letter-spacing:.03em; color:var(--green-deep); }
+  .month-tip{ font-size:14.5px; font-weight:600; color:#56705d; }
+
+  /* ---------- カードと入力行 ---------- */
+  .card{
+    background:var(--card); border-radius:var(--radius);
+    padding:6px 18px 12px; margin:14px 0;
+    border:1px solid #d9e6da; box-shadow:var(--shadow);
+  }
+  .card-title{
+    display:flex; align-items:center; gap:9px; flex-wrap:wrap;
+    margin:14px 0 6px; font-size:19px; font-weight:800;
+    color:#3f6c4c; letter-spacing:.04em;
+  }
+  .card-title::before{ content:""; width:7px; height:20px; border-radius:4px; background:var(--green-2); flex:none; }
+  .opt{
+    font-size:13.5px; font-weight:700; letter-spacing:0;
+    color:#5b7362; background:var(--green-pale); border:1px solid #c9dccb;
+    border-radius:999px; padding:1px 10px;
+  }
+  .row{
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    min-height:62px; padding:6px 0; border-bottom:1px solid var(--line); cursor:text;
+  }
+  .row:last-child{ border-bottom:none; }
+  .row-label{ font-size:20px; font-weight:700; color:#1f2821; line-height:1.35; }
+  .amount{
+    display:flex; align-items:center; gap:3px;
+    flex:0 1 55%; max-width:290px; min-width:170px; height:54px; padding:0 10px;
+    background:#f7faf6; border:2px solid #cbdccd; border-radius:13px;
+  }
+  .amount:focus-within{ border-color:var(--green); background:#fff; box-shadow:0 0 0 4px rgba(79,125,91,.14); }
+  .yen{ flex:none; font-size:18px; font-weight:700; color:#65796a; }
+  .amount input{
+    flex:1; width:100%; min-width:0; height:48px; padding:0 1px;
+    border:none; outline:none; background:transparent;
+    font:inherit; font-size:26px; font-weight:800; line-height:1.3; text-align:right;
+    color:#15251a; letter-spacing:.02em; font-variant-numeric:tabular-nums;
+  }
+  .amount input::placeholder{ color:#b9c7bc; font-weight:700; }
+  .amount input.is-auto{ background:transparent; color:#2f5a3c; }
+
+  .row.calc{
+    background:#e6f2e7; border:1px solid #b9d6bd; border-radius:13px;
+    padding:8px 14px; margin:8px 0 4px; min-height:60px; cursor:default;
+  }
+  .row.calc .row-label{ color:#285c39; font-weight:800; letter-spacing:.06em; }
+  .calc-value{ font-size:27px; font-weight:900; color:#22522f; white-space:nowrap; font-variant-numeric:tabular-nums; }
+
+  .totals-card{
+    background:linear-gradient(180deg,#f6fbf6 0%,#e9f3ea 100%);
+    border:2px solid #b6d1bb; padding:8px 18px;
+  }
+  .big-row{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:12px 2px; }
+  .big-row + .big-row{ border-top:1px dashed #aecbb3; }
+  .big-label{ font-size:20px; font-weight:800; color:#23432e; line-height:1.35; }
+  .big-label small{ display:block; font-size:14px; font-weight:700; color:#4a6653; letter-spacing:0; }
+  .big-value{
+    font-size:clamp(27px, 6.4vw, 33px); font-weight:900; letter-spacing:.01em;
+    color:#1d3b27; white-space:nowrap; font-variant-numeric:tabular-nums;
+  }
+  .big-value.neg{ color:var(--danger); }
+
+  .memo-card{ background:#fbfdfb; border-style:dashed; border-color:#c9dbcb; }
+  .memo-card .card-title{ color:#4b6b54; }
+  .memo-line{ margin:6px 0; font-size:17px; line-height:1.55; }
+  .memo-line strong{ color:#2f5a3c; }
+  .memo-none{ margin:6px 0 4px; font-size:16px; font-weight:600; color:#5b7362; }
+  .memo-src{ font-size:13.5px; font-weight:600; color:#5b7362; }
+
+  /* ---------- 支出部 入力の追加スタイル ---------- */
+  .item-row{ display:block; padding:10px 0; cursor:default; }
+  .item-line{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .item-line .row-label{ flex:1 1 auto; min-width:0; }
+  .item-memo{
+    display:block; width:100%; min-height:44px; margin-top:7px; padding:6px 12px;
+    border:1.5px solid #d3e2d5; border-radius:11px; background:#fbfdfb;
+    font:inherit; font-size:16px; font-weight:600; color:#22332a;
+  }
+  .item-memo::placeholder{ color:#9db0a2; font-weight:600; }
+  .item-memo:focus{ outline:none; border-color:var(--green); background:#fff; box-shadow:0 0 0 3px rgba(79,125,91,.13); }
+  .auto-tag{
+    display:inline-block; margin-left:8px; font-size:12.5px; font-weight:700;
+    color:#2f5a3c; background:var(--green-pale); border:1px solid #c9dccb;
+    border-radius:999px; padding:1px 9px; vertical-align:middle; letter-spacing:0;
+  }
+
+  .sub-box{
+    margin:8px 0 6px; padding:8px 12px 12px;
+    background:#f2f8f2; border:1.5px solid #c5dcc8; border-radius:15px;
+  }
+  .sub-box-title{
+    margin:8px 0 4px; font-size:18px; font-weight:800; color:#2f5a3c;
+    display:flex; align-items:center; gap:8px;
+  }
+  .sub-no{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:30px; height:30px; border-radius:50%; background:var(--green); color:#fff;
+    font-size:16px; font-weight:900; flex:none;
+  }
+  .sub-box .row{ min-height:56px; }
+  .sub-box .row-label{ font-size:18px; }
+  .sub-row .sub-amount{ height:50px; max-width:240px; }
+  .sub-row .sub-amount input{ font-size:23px; }
+  .diff-box{
+    margin:8px 2px 0; padding:9px 12px; border-radius:11px;
+    font-size:16px; font-weight:700; line-height:1.5;
+  }
+  .diff-box.hint{ background:#f7faf7; border:1px solid #d6e3d7; color:#4c6254; }
+  .diff-box.ok{ background:#e2f3e5; border:1.5px solid #8fbd99; color:#1f5a32; }
+  .diff-box.warn{ background:#fff4e1; border:1.5px solid #e3c185; color:#7a4c0c; }
+  .diff-box strong{ font-size:18px; font-weight:900; }
+  .apply-btn{
+    display:block; width:100%; min-height:52px; margin-top:9px; border-radius:13px;
+    border:2px solid var(--green); background:#fff; color:var(--green-deep);
+    font-size:17.5px; font-weight:800; cursor:pointer;
+  }
+  .apply-btn:active{ transform:scale(.98); }
+  .toggle{
+    display:flex; align-items:flex-start; gap:10px; margin:10px 2px 2px;
+    padding:10px 12px; border-radius:12px; background:#fff; border:1.5px dashed #b9d2be;
+    font-size:17px; font-weight:800; color:#28432f; cursor:pointer; line-height:1.45;
+  }
+  .toggle input{ flex:none; width:26px; height:26px; margin:2px 0 0; accent-color:var(--green); }
+  .toggle-note{ display:block; font-size:14px; font-weight:600; color:#5b7362; margin-top:2px; }
+
+  /* ---------- まとめ・くらべ ---------- */
+  .sum-cards{ display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin:16px 0 8px; }
+  @media (max-width:600px){ .sum-cards{ grid-template-columns:1fr; } }
+  .sum-card{
+    background:#fff; border-radius:18px; padding:15px 14px 16px;
+    border:1px solid #d5e4d7; border-top:5px solid var(--green-2);
+    box-shadow:var(--shadow);
+  }
+  .sum-card.exp{ border-top-color:var(--green); }
+  .sum-label{ margin-bottom:5px; font-size:16px; font-weight:700; color:var(--ink-soft); }
+  .sum-value{
+    font-size:clamp(22px, 3.4vw, 30px); font-weight:900; letter-spacing:.01em;
+    color:#1e3325; white-space:nowrap; font-variant-numeric:tabular-nums;
+  }
+  .sum-value.up{ color:#a2481f; }
+  .sum-value.down{ color:#2f6b40; }
+  .avg-note{ margin:6px 2px 4px; font-size:15.5px; font-weight:600; color:#4c6254; line-height:1.6; }
+
+  .table-card{ padding-bottom:10px; }
+  .scroll-hint{ margin-left:6px; font-size:13.5px; font-weight:700; letter-spacing:0; color:#5d7664; }
+  .table-wrap{
+    margin:8px 0 2px; overflow-x:auto; -webkit-overflow-scrolling:touch;
+    border:1px solid #d6e4d7; border-radius:12px; background:#fff;
+  }
+  .full-table{
+    width:max-content; min-width:100%; border-collapse:separate; border-spacing:0;
+    font-size:16px; font-variant-numeric:tabular-nums;
+  }
+  .full-table th, .full-table td{
+    padding:9px 10px; border-bottom:1px solid #e6efe6; white-space:nowrap; text-align:right;
+  }
+  .full-table th:not(.item), .full-table td{ border-left:1px solid #edf4ed; }
+  .full-table thead th{
+    background:#e8f2e9; color:#2f5a3c; font-size:15px; font-weight:800;
+    border-bottom:2px solid #b9d2be;
+  }
+  .full-table thead th.item{ text-align:left; }
+  .full-table th.item, .full-table td.item{
+    position:sticky; left:0; z-index:2;
+    min-width:152px; text-align:left; background:#fff;
+    border-right:1.5px solid #cfe0d1;
+  }
+  .full-table thead th.item{ z-index:4; background:#e8f2e9; }
+  .full-table tbody th.item{ font-size:16px; font-weight:700; color:#1f2b22; }
+  .full-table td.num{ font-weight:600; color:#1f2b22; }
+  .full-table td.year-total, .full-table th.year-total{ min-width:122px; background:#f2f8f2; font-weight:800; border-left:1.5px solid #cfe0d1; }
+  .full-table thead th.year-total{ background:#dcebdd; }
+  .full-table th.ref, .full-table td.ref{ min-width:116px; background:#fbf7ea; font-weight:700; }
+  .full-table thead th.ref{ background:#f1e8cd; }
+  .full-table td.vs, .full-table th.vs{ min-width:116px; font-weight:800; }
+  .full-table td.vs.up{ color:#a2481f; }
+  .full-table td.vs.down{ color:#2f6b40; }
+  .full-table td.avg, .full-table th.avg{ min-width:104px; font-weight:800; color:#2f5a3c; background:#f6faf6; }
+  .full-table tr.sub th.item{ font-weight:700; font-size:15px; color:#3d5847; padding-left:26px; background:#f7faf7; }
+  .full-table tr.sub td{ background:#fafcfa; color:#3a5242; font-size:15.5px; font-weight:600; }
+  .full-table tr.calc th.item, .full-table tr.calc td{ background:#f1f8f1; color:#2f6b40; font-weight:800; }
+  .full-table tr.major th.item, .full-table tr.major td{ background:#f7fbf7; font-weight:900; border-top:2px solid #b9d2be; }
+  .full-table td.max{ background:#ffdd94 !important; color:#5d3a00 !important; font-weight:900; box-shadow:inset 0 0 0 2px #c8932e; }
+  .full-table td.heat{ color:#14301e; font-weight:700; }
+
+  .util-legend{ margin:10px 4px 2px; font-size:14.5px; font-weight:600; color:#4c6254; }
+  .util-legend .lg-max{ display:inline-block; width:16px; height:16px; border-radius:4px; background:#ffdd94; border:1.5px solid #c8932e; vertical-align:-2px; margin-right:4px; }
+  .util-legend .lg-heat{ display:inline-block; width:16px; height:16px; border-radius:4px; background:rgba(79,125,91,.28); vertical-align:-2px; margin-right:4px; margin-left:16px; }
+  .peak-line{
+    display:flex; flex-wrap:wrap; gap:2px 12px; align-items:baseline;
+    padding:10px 2px; border-bottom:1px solid var(--line); font-size:17px; line-height:1.5;
+  }
+  .peak-line:last-child{ border-bottom:none; }
+  .peak-line strong{ min-width:120px; color:#2f5a3c; font-weight:800; }
+  .peak-line b{ font-weight:900; color:#1d3b27; }
+  .peak-none{ margin:6px 2px; font-size:16px; font-weight:600; color:#5b7362; }
+
+  .actions{ display:flex; flex-direction:column; gap:12px; margin:22px 0 0; }
+  .btn-print{
+    min-height:62px; border:none; border-radius:17px;
+    background:linear-gradient(180deg,#5a8a67,#4f7d5b); color:#fff;
+    font-size:21px; font-weight:900; letter-spacing:.06em; cursor:pointer;
+    box-shadow:0 6px 16px rgba(79,125,91,.28);
+  }
+  .btn-clear{
+    min-height:56px; border:2px solid #d9a39c; border-radius:16px;
+    background:#fff; color:#a2322a; font-size:19px; font-weight:800; cursor:pointer;
+  }
+  .btn-print:active, .btn-clear:active{ transform:scale(.99); }
+  .actions-note{ margin:10px 2px 0; font-size:14.5px; color:#5d7062; line-height:1.6; }
+
+  /* ---------- 2026年 手書き年間表の参考値カード ---------- */
+  .ref-card{
+    margin:10px 0 4px; padding:12px 16px 14px; border-radius:16px;
+    background:#f6fbf6; border:1.5px solid #b9d6bd; color:#254a33;
+  }
+  .ref-card-title{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:18px; font-weight:900; color:var(--green-deep); letter-spacing:.02em; }
+  .ref-pill{ display:inline-block; font-size:12.5px; font-weight:800; color:#fff; background:var(--green); border-radius:999px; padding:2px 10px; letter-spacing:.02em; }
+  .ref-card-lead{ margin:6px 0 0; font-size:15.5px; font-weight:600; line-height:1.55; color:#35513d; }
+  .ref-card-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0 2px; }
+  @media (max-width:560px){ .ref-card-grid{ grid-template-columns:1fr; } }
+  .ref-card-cell{ background:#fff; border:1px solid #cfe0d1; border-radius:12px; padding:8px 12px; min-width:0; }
+  .ref-card-cell span{ display:block; font-size:13px; font-weight:700; color:#4c6254; line-height:1.4; }
+  .ref-card-cell strong{ display:block; font-size:clamp(20px, 3.4vw, 26px); font-weight:900; color:#1d3b27; line-height:1.35; font-variant-numeric:tabular-nums; }
+  .ref-card-cell strong.ref-memo{ font-size:19px; }
+  .ref-card-note{ margin:8px 2px 0; font-size:14px; font-weight:600; color:#4c6254; line-height:1.55; }
+  .ref-card-status{ margin:6px 2px 0; font-size:14.5px; font-weight:700; color:#2f5a3c; line-height:1.55; }
+  .ref-card-btn{
+    display:block; width:100%; min-height:50px; margin-top:10px; border-radius:13px;
+    border:2px solid var(--green); background:#fff; color:var(--green-deep);
+    font-size:17px; font-weight:800; cursor:pointer;
+  }
+  .ref-card-btn:active{ transform:scale(.98); }
+
+  /* ---------- 2025年と2026年の支出くらべ ---------- */
+  .yc-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:8px 0 4px; }
+  @media (max-width:560px){ .yc-grid{ grid-template-columns:1fr; } }
+  .yc-box{ background:#f6faf6; border:1.5px solid #cfe0d1; border-radius:14px; padding:11px 14px 12px; min-width:0; }
+  .yc-box.current{ background:#eef6ee; border-color:#a9c9ae; }
+  .yc-year{ font-size:17px; font-weight:800; color:#2f5a3c; line-height:1.4; }
+  .yc-year span{ margin-left:8px; font-size:13.5px; font-weight:700; color:#5b7362; }
+  .yc-amount{ font-size:clamp(24px, 4.4vw, 32px); font-weight:900; color:#1d3b27; line-height:1.35; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .yc-sub{ font-size:13.5px; font-weight:700; color:#5b7362; line-height:1.45; }
+  .yc-diff{ margin:8px 2px 0; font-size:17px; font-weight:800; color:#2f5a3c; line-height:1.55; }
+  .yc-diff strong{ font-weight:900; color:#1d3b27; }
+  .yc-diff.up strong{ color:#a2481f; }
+  .yc-diff.down strong{ color:#2f6b40; }
+
+  /* ---------- 収入の部 ---------- */
+  .tabs.four .tab{ font-size:16px; letter-spacing:0; padding:4px 2px; }
+  @media (max-width:480px){ .tabs.four .tab{ font-size:13.5px; } }
+  .inc-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); }
+  .inc-row:last-child{ border-bottom:none; }
+  .inc-row-main{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .inc-date-in{ flex:none; width:88px; height:44px; padding:0 6px; border:1.5px solid #d3e2d5; border-radius:10px; background:#fbfdfb; font:inherit; font-size:16px; font-weight:700; color:#22332a; text-align:center; }
+  .inc-name{ font-size:17px; font-weight:700; color:#1f2821; line-height:1.35; }
+  .inc-name-in{ flex:1 1 120px; min-width:0; height:44px; padding:0 10px; border:1.5px solid #d3e2d5; border-radius:10px; background:#fbfdfb; font:inherit; font-size:16px; font-weight:700; color:#22332a; }
+  .inc-date-in:focus, .inc-name-in:focus{ outline:none; border-color:var(--green); background:#fff; box-shadow:0 0 0 3px rgba(79,125,91,.13); }
+  .inc-row .amount{ flex:0 0 200px; min-width:150px; max-width:210px; height:50px; }
+  .inc-row .amount input{ font-size:23px; }
+  @media (max-width:560px){
+    .inc-row{ flex-wrap:wrap; }
+    .inc-row-main{ flex:1 1 100%; }
+    .inc-row .amount{ flex:1 1 100%; max-width:none; }
+  }
+  .inc-add-btn{ display:block; width:100%; min-height:48px; margin-top:8px; border-radius:12px; border:2px dashed #9dbfa4; background:#fff; color:var(--green-deep); font-size:16px; font-weight:800; cursor:pointer; }
+  .inc-add-btn:active{ transform:scale(.98); }
+
+  /* ---------- 収支サマリーカード ---------- */
+  .bal-grid{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:8px 0 4px; }
+  @media (max-width:560px){ .bal-grid{ grid-template-columns:1fr; } }
+  .bal-box{ background:#f6faf6; border:1.5px solid #cfe0d1; border-radius:14px; padding:10px 12px 12px; min-width:0; }
+  .bal-box.in{ background:#eef6ee; border-color:#a9c9ae; }
+  .bal-box.net{ background:#f2f8f2; border-color:#8db697; }
+  .bal-label{ font-size:15px; font-weight:800; color:#2f5a3c; line-height:1.4; }
+  .bal-value{ font-size:clamp(21px, 3.6vw, 28px); font-weight:900; color:#1d3b27; line-height:1.35; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .bal-value.plus{ color:#1f6b3a; }
+  .bal-value.minus{ color:var(--danger); }
+  .bal-sub{ font-size:13px; font-weight:700; color:#5b7362; line-height:1.45; }
+  .bal-note{ margin:8px 2px 0; font-size:14.5px; font-weight:600; color:#4c6254; line-height:1.55; }
+  .sum-label .opt{ margin-left:4px; font-size:12px; padding:0 8px; white-space:nowrap; vertical-align:1px; }
+
+  /* ---------- つかいかた ---------- */
+  .guide{ margin:18px 0 8px; padding:0; overflow:hidden; }
+  .guide summary{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    min-height:56px; padding:14px 18px; cursor:pointer; list-style:none;
+    font-size:19px; font-weight:800; color:var(--green-deep); user-select:none;
+  }
+  .guide summary::-webkit-details-marker{ display:none; }
+  .guide summary::after{ content:"＋"; font-size:22px; font-weight:900; color:var(--green); }
+  .guide[open] summary::after{ content:"−"; }
+  .guide summary .gsmall{ font-size:14px; font-weight:600; color:#5b7362; }
+  .guide-body{ padding:2px 18px 16px; border-top:1px solid var(--line); }
+  .guide h4{ margin:16px 0 6px; font-size:18px; color:var(--green-deep); letter-spacing:.03em; }
+  .guide ol{ margin:10px 0; padding-left:1.4em; }
+  .guide ul{ margin:6px 0; padding-left:1.2em; }
+  .guide li{ margin:8px 0; font-size:18px; line-height:1.65; }
+
+  /* ---------- 下の月移動ナビ ---------- */
+  .bottom-nav{
+    position:fixed; left:0; right:0; bottom:0; z-index:40;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg, rgba(237,244,236,.88), #edf4ec 48%);
+    -webkit-backdrop-filter:blur(8px);
+    backdrop-filter:blur(8px);
+    border-top:1px solid rgba(185,210,190,.55);
+  }
+  .bottom-nav-inner{ display:flex; gap:12px; max-width:760px; margin:0 auto; }
+  .nav-btn{
+    flex:1; min-height:60px; border-radius:16px; border:2px solid var(--green);
+    background:#fff; color:var(--green-deep); font-size:20px; font-weight:900;
+    letter-spacing:.02em; cursor:pointer;
+  }
+  .nav-btn.next{ background:var(--green); color:#fff; }
+  .nav-btn:disabled{ opacity:.32; cursor:default; }
+  .nav-btn:not(:disabled):active{ transform:scale(.98); }
+
+  /* ---------- 確認ダイアログ ---------- */
+  .modal-backdrop{
+    position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center;
+    padding:20px; background:rgba(25,40,30,.48);
+  }
+  .modal{
+    width:min(480px, 100%); padding:24px 20px 20px; border-radius:22px;
+    background:#fff; border:2px solid #d7e5d8;
+    box-shadow:0 20px 60px rgba(0,0,0,.28);
+  }
+  .modal h2{ margin:0 0 8px; font-size:23px; font-weight:900; color:#222; line-height:1.4; }
+  .modal p{ margin:0; font-size:18px; line-height:1.65; color:#33413a; }
+  .modal-btns{ display:flex; gap:12px; margin-top:20px; }
+  .btn-modal{
+    flex:1; min-height:58px; border-radius:16px; font-size:19px; font-weight:900; cursor:pointer;
+  }
+  .btn-modal.cancel{ border:2px solid #b9cdbc; background:#fff; color:#33413a; }
+  .btn-modal.ok-next{ border:none; background:var(--green); color:#fff; }
+  .btn-modal.ok-danger{ border:none; background:var(--danger); color:#fff; }
+  .btn-modal:active{ transform:scale(.98); }
+
+  /* ---------- トースト ---------- */
+  .toast{
+    position:fixed; left:50%; bottom:calc(98px + env(safe-area-inset-bottom)); z-index:80;
+    transform:translateX(-50%);
+    max-width:90vw; padding:12px 22px; border-radius:999px;
+    background:#2f5a3c; color:#fff; font-size:18px; font-weight:800;
+    box-shadow:0 8px 22px rgba(20,40,25,.25); text-align:center;
+  }
+
+  /* ---------- 印刷用のシート（画面では非表示） ---------- */
+  #printSheet{ display:none; }
+
+  @media print{
+    @page{ size:A4 landscape; margin:8mm 8mm; }
+    html, body{ background:#fff !important; }
+    body{ margin:0 !important; padding:0 !important; font-size:10pt; color:#111; }
+    .app, .modal-backdrop, .toast, .bottom-nav, .tabbar{ display:none !important; }
+    #printSheet{ display:block !important; }
+    #printSheet .print-head{
+      display:flex; align-items:flex-end; justify-content:space-between; gap:4mm;
+      padding-bottom:1.4mm; margin-bottom:1.8mm; border-bottom:2pt solid #4f7d5b;
+    }
+    #printSheet h1{ margin:0; font-size:15pt; font-weight:900; color:#2f5a3c; letter-spacing:.05em; line-height:1.25; }
+    #printSheet .print-sub{ font-size:8.5pt; color:#333; white-space:nowrap; }
+    #printSheet .print-totals{ display:flex; flex-wrap:wrap; gap:2.2mm; margin:0 0 1.8mm; font-size:8.5pt; }
+    #printSheet .pt{ border:0.6pt solid #9dbca4; background:#f1f8f1; border-radius:1.2mm; padding:0.9mm 2.2mm; }
+    #printSheet .pt strong{ font-size:10.2pt; font-weight:900; }
+    #printSheet table{ width:100%; border-collapse:collapse; table-layout:fixed; }
+    #printSheet th, #printSheet td{
+      border:0.5pt solid #94ad9b; padding:0.68mm 0.7mm; font-size:7.9pt; line-height:1.22;
+      text-align:right; white-space:nowrap; overflow:hidden; font-variant-numeric:tabular-nums;
+    }
+    #printSheet thead th{ background:#e2efe4; text-align:center; font-weight:800; font-size:7.8pt; }
+    #printSheet th.lbl, #printSheet td.lbl{ width:50mm; text-align:left; font-weight:800; padding-left:1.3mm; }
+    #printSheet thead th.lbl{ text-align:left; }
+    #printSheet td.tot, #printSheet th.tot{ width:20mm; background:#f2f8f2; font-weight:900; border-left:1.2pt solid #7fa08a; }
+    #printSheet td.ref, #printSheet th.ref{ width:18mm; background:#fbf7ea; font-weight:700; }
+    #printSheet thead th.ref{ background:#f1e8cd; }
+    #printSheet td.vs, #printSheet th.vs{ width:16mm; font-weight:800; }
+    #printSheet td.avg, #printSheet th.avg{ width:16mm; font-weight:800; color:#2f5a3c; background:#f6faf6; }
+    #printSheet td.up{ color:#a2481f; }
+    #printSheet td.down{ color:#2f6b40; }
+    #printSheet tr.sub td{ background:#f7faf7; color:#33493b; font-size:7.0pt; }
+    #printSheet tr.sub td.lbl{ padding-left:2.6mm; font-weight:700; }
+    #printSheet tr.calc td{ background:#f4faf5; color:#22522f; font-weight:900; }
+    #printSheet tr.major td{ background:#f7fbf8; font-weight:900; border-top:1.2pt solid #6f937c; }
+    #printSheet td.max{ background:#ffdd94 !important; font-weight:900; color:#5d3a00 !important; }
+    #printSheet .pm-box{ margin-top:2.2mm; padding:1.4mm 2mm; border:0.5pt solid #b9d2be; border-radius:1.2mm; background:#f8fbf8; font-size:8.4pt; line-height:1.6; }
+    #printSheet .pm-box-title, #printSheet .pk-box-title{ font-size:8.6pt; font-weight:900; color:#2f5a3c; margin-bottom:0.5mm; }
+    #printSheet .pm-memo{ margin-right:3.5mm; }
+    #printSheet .pk-box{ margin-top:2.2mm; padding:1.4mm 2mm; border:0.5pt solid #b9d2be; border-radius:1.2mm; background:#f8fbf8; font-size:8.6pt; line-height:1.7; }
+    #printSheet .pk{ margin-right:4mm; }
+    #printSheet .print-foot{ margin-top:1.2mm; font-size:7.8pt; color:#333; line-height:1.5; }
+    #printSheet tr{ break-inside:avoid; page-break-inside:avoid; }
+    *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+  }
+</style>
+</head>
+<body data-tab="input">
+<div class="app">
+
+  <header class="top wrap">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 52 52" aria-hidden="true">
+        <circle cx="26" cy="26" r="25" fill="#4f7d5b"/>
+        <g fill="#ffffff">
+          <ellipse cx="26" cy="14.5" rx="5" ry="9.5"/>
+          <ellipse cx="26" cy="37.5" rx="5" ry="9.5"/>
+          <ellipse cx="14.5" cy="26" rx="9.5" ry="5"/>
+          <ellipse cx="37.5" cy="26" rx="9.5" ry="5"/>
+          <ellipse cx="17.8" cy="17.8" rx="4.8" ry="8.6" transform="rotate(-45 17.8 17.8)"/>
+          <ellipse cx="34.2" cy="34.2" rx="4.8" ry="8.6" transform="rotate(-45 34.2 34.2)"/>
+          <ellipse cx="34.2" cy="17.8" rx="4.8" ry="8.6" transform="rotate(45 34.2 17.8)"/>
+          <ellipse cx="17.8" cy="34.2" rx="4.8" ry="8.6" transform="rotate(45 17.8 34.2)"/>
+        </g>
+        <circle cx="26" cy="26" r="4.2" fill="#f2d98a"/>
+      </svg>
+      <div class="titles">
+        <h1>白ゆり家計簿〈収支部〉</h1>
+        <p class="sub">毎月の入力・1年の見比べ・公共料金くらべ・収入の部（自動計算）</p>
+      </div>
+    </div>
+    <div class="years" role="group" aria-label="年をえらぶ">
+      <button type="button" class="year-btn" data-year="2025" aria-pressed="false">2025年</button>
+      <button type="button" class="year-btn" data-year="2026" aria-pressed="true">2026年</button>
+      <button type="button" class="year-btn" data-year="2027" aria-pressed="false">2027年</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <p class="local-note">
+      <svg class="lock" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="#4f7d5b" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Zm3 3.5a1.8 1.8 0 0 1 1 3.3V18a1 1 0 1 1-2 0v-1.2a1.8 1.8 0 0 1 1-3.3Z"/></svg>
+      <span>入力した数字は、このiPadの中だけに自動で保存されます（外には送られません）</span>
+    </p>
+    <p class="warn-banner" id="storageWarn" hidden>この端末では自動保存が使えないようです。ブラウザの設定（プライベートモードなど）をご確認ください。</p>
+  </div>
+
+  <div class="tabbar">
+    <div class="wrap">
+      <div class="tabs four" role="tablist" aria-label="画面の切りかえ">
+        <button type="button" class="tab" id="tabInput" role="tab" aria-selected="true" aria-controls="viewInput">月ごとの入力</button>
+        <button type="button" class="tab" id="tabSummary" role="tab" aria-selected="false" aria-controls="viewSummary">1年まとめ（見比べ）</button>
+        <button type="button" class="tab" id="tabUtility" role="tab" aria-selected="false" aria-controls="viewUtility">公共料金くらべ</button>
+        <button type="button" class="tab" id="tabIncome" role="tab" aria-selected="false" aria-controls="viewIncome">収入の部</button>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <section id="viewInput" class="wrap" role="tabpanel" aria-labelledby="tabInput">
+      <p class="warn-banner" id="ref2025Banner" hidden>2025年（令和7年）は、手書きの家計簿（写真）の実績（年額・1年分の合計）だけが入っています。月別の数字はありません。「1年まとめ（見比べ）」で見られます。</p>
+      <div class="ref-card" id="ref2026Card" hidden>
+        <div class="ref-card-title"><span class="ref-pill">手書き年間表</span>2026年（令和8年）の参考値</div>
+        <p class="ref-card-lead">2026年の手書き年間表に書かれていた金額を、参考値として入れています。月ごとの入力欄は空けてあるので、必要な月だけ数字を入れられます。</p>
+        <div class="ref-card-grid">
+          <div class="ref-card-cell"><span id="ref2026TotalLabel">参考合計（入力済み11項目）</span><strong id="ref2026Total">¥0</strong></div>
+          <div class="ref-card-cell"><span>メモ ⑫ 現金（和江預）</span><strong class="ref-memo" id="ref2026Memo"></strong></div>
+        </div>
+        <p class="ref-card-note">空欄だった項目：⑨ 医療費・⑬ 家計費（概算）×3・⑭ 保険・墓地管理。⑥セゾンの内訳（光熱費・水道・電話・NHK）と⑭の内訳は、手書きの年間表には書かれていません。</p>
+        <p class="ref-card-status" id="ref2026Status"></p>
+        <button type="button" class="ref-card-btn" id="btnGo2026Summary">1年まとめ（見比べ）で 2025年と見る →</button>
+      </div>
+      <div id="inputBody">
+        <div class="month-grid" id="monthGrid" role="group" aria-label="月をえらぶ"></div>
+        <div class="month-head">
+          <h2 id="monthTitle">12月</h2>
+          <span class="month-tip">数字を入れると、自動で保存されます</span>
+        </div>
+        <div id="monthForm"></div>
+      </div>
+    </section>
+
+    <section id="viewSummary" class="wrap" role="tabpanel" aria-labelledby="tabSummary" hidden>
+      <div class="sum-cards">
+        <div class="sum-card exp">
+          <div class="sum-label">〈支出部〉年間合計<span class="opt" id="sumRefTag" hidden>参考値</span></div>
+          <div class="sum-value" id="sumTotal">¥0</div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-label">2025年実績との差</div>
+          <div class="sum-value" id="sumVsRef">—</div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-label">入力のある月</div>
+          <div class="sum-value" id="sumMonths">0か月</div>
+        </div>
+      </div>
+      <p class="avg-note" id="summaryNote"></p>
+
+      <div class="card balance-card" id="balanceCard">
+        <h3 class="card-title"><span id="balanceTitle">2026年の年間収支（収入 − 支出）</span><span class="opt" id="balanceTag" hidden>参考</span></h3>
+        <div class="bal-grid">
+          <div class="bal-box in">
+            <div class="bal-label">収入合計</div>
+            <div class="bal-value" id="balIncome">—</div>
+            <div class="bal-sub" id="balIncomeSub">収入の部より</div>
+          </div>
+          <div class="bal-box">
+            <div class="bal-label">− 支出合計</div>
+            <div class="bal-value" id="balExpense">—</div>
+            <div class="bal-sub" id="balExpenseSub"></div>
+          </div>
+          <div class="bal-box net">
+            <div class="bal-label">＝ 差引</div>
+            <div class="bal-value" id="balNet">—</div>
+            <div class="bal-sub" id="balNetSub"></div>
+          </div>
+        </div>
+        <p class="bal-note" id="balNote"></p>
+      </div>
+
+      <div class="card year-compare-card" id="yearCompareCard">
+        <h3 class="card-title">2025年と2026年の支出くらべ</h3>
+        <div class="yc-grid">
+          <div class="yc-box">
+            <div class="yc-year">2025年<span>令和7年</span></div>
+            <div class="yc-amount" id="yc2025">¥0</div>
+            <div class="yc-sub" id="yc2025Sub">手書き年間表の実績</div>
+          </div>
+          <div class="yc-box current">
+            <div class="yc-year">2026年<span>令和8年</span></div>
+            <div class="yc-amount" id="yc2026">¥0</div>
+            <div class="yc-sub" id="yc2026Sub">手書き年間表の参考値</div>
+          </div>
+        </div>
+        <p class="yc-diff" id="ycDiff"></p>
+      </div>
+
+      <div class="card table-card">
+        <h3 class="card-title">1年まとめ（見比べ）<span class="scroll-hint">← 横にスクロールできます →</span></h3>
+        <div class="table-wrap">
+          <table class="full-table" id="summaryTable" aria-label="収支部 1年まとめ（見比べ）"></table>
+        </div>
+      </div>
+
+      <div class="card memo-card">
+        <h3 class="card-title">メモ<span class="opt" id="memoOpt">入力した月のメモ</span></h3>
+        <div id="memoList"></div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-print" id="btnPrint">印刷する（A4横・1年まとめ）</button>
+        <button type="button" class="btn-clear" id="btnClear">この年の〈支出部〉の数字を消す（2026年）</button>
+      </div>
+      <p class="actions-note">「印刷する」は、〈支出部〉の①〜⑭（内訳もふくむ）の1〜12月・年間合計・2025年実績・2025年比を、A4横の紙に1ページで印刷します。<br>「消す」は、月ごとに入力した数字を消します（手書きの年間表の参考値は消えません）。2回たずねてから実行します。消した数字は元に戻せません。</p>
+    </section>
+
+    <section id="viewUtility" class="wrap" role="tabpanel" aria-labelledby="tabUtility" hidden>
+      <div class="sum-cards">
+        <div class="sum-card exp">
+          <div class="sum-label">光熱費〜NHK 年間合計</div>
+          <div class="sum-value" id="utilTotal">¥0</div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-label">2025年実績との差</div>
+          <div class="sum-value" id="utilVsRef">—</div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-label">光熱費がいちばん高い月</div>
+          <div class="sum-value" id="utilPeak">—</div>
+        </div>
+      </div>
+      <p class="avg-note" id="utilNote"></p>
+
+      <div class="card table-card">
+        <h3 class="card-title">公共料金くらべ（⑥セゾン）<span class="scroll-hint">← 横にスクロールできます →</span></h3>
+        <div class="table-wrap">
+          <table class="full-table" id="utilTable" aria-label="公共料金くらべ"></table>
+        </div>
+        <p class="util-legend"><span class="lg-max"></span>いちばん高い月　<span class="lg-heat"></span>金額の大きい月ほど色が濃くなります</p>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">いちばん高い月・安い月</h3>
+        <div id="utilPeaks"></div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-print" id="btnUtilPrint">印刷する（A4横・公共料金くらべ）</button>
+      </div>
+      <p class="actions-note">光熱費・水道・電話・NHK・内訳合計・⑥セゾン本体・本体との差を、1月〜12月・年間合計・月平均・2025年実績・2025年比で見比べます。黄色のマスが、その行でいちばん高い月です。</p>
+    </section>
+
+    <section id="viewIncome" class="wrap" role="tabpanel" aria-labelledby="tabIncome" hidden>
+      <div class="sum-cards">
+        <div class="sum-card exp">
+          <div class="sum-label">① 年金合計（基礎年金・共済年金）</div>
+          <div class="sum-value" id="incTotalNenkin">¥0</div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-label">② その他合計</div>
+          <div class="sum-value" id="incTotalOther">¥0</div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-label">年間収入合計（①＋②）</div>
+          <div class="sum-value" id="incTotal">¥0</div>
+        </div>
+      </div>
+      <p class="avg-note" id="incNote"></p>
+
+      <div class="card" id="incNenkinCard">
+        <h3 class="card-title">① 基礎年金・共済年金<span class="opt">年6回</span></h3>
+        <div id="incNenkinRows"></div>
+        <div class="row calc"><span class="row-label">① 合計</span><output class="calc-value" id="outIncNenkin">¥0</output></div>
+      </div>
+
+      <div class="card" id="incOtherCard">
+        <h3 class="card-title">② その他の収入</h3>
+        <div id="incOtherRows"></div>
+        <button type="button" class="inc-add-btn" id="incAddOther">＋ その他の収入を1行ふやす</button>
+        <div class="row calc"><span class="row-label">② 合計</span><output class="calc-value" id="outIncOther">¥0</output></div>
+      </div>
+
+      <section class="card totals-card" aria-label="自動で計算された収入合計">
+        <div class="big-row">
+          <span class="big-label">収入合計<small>（①＋②）</small></span>
+          <output class="big-value" id="outIncTotal">¥0</output>
+        </div>
+      </section>
+    </section>
+
+    <div class="wrap">
+      <details class="guide card">
+        <summary><span>つかいかた <span class="gsmall">（タップで開きます）</span></span></summary>
+        <div class="guide-body">
+          <ol>
+            <li>いちばん上の「年」から、書きこみたい年（2026年・2027年）をえらびます。2025年は去年の実績、2026年は手書きの年間表の金額（参考値）が入っています。</li>
+            <li>2026年は、手書きの年間表に書かれていた金額（参考値）が最初から入っています。月ごとの入力を入れると、そちらの数字が「1年まとめ」で使われます。</li>
+            <li>「月ごとの入力」で、書きこみたい月のボタン（1月〜12月）をおします。</li>
+            <li>①〜⑭の金額のところをタップして、数字を入れます。入れた数字は、その場で自動で保存されます。それぞれの行の下にメモ（任意）も書けます（⑩交際費など）。</li>
+            <li>⑥セゾン（公共料金）は、内訳の4つ（光熱費・水道・電話・NHK）も入れます。内訳合計と、⑥本体との差が自動で出ます。</li>
+            <li>⑭保険・墓地管理は、内訳の4つを入れると、その合計が⑭の合計になります。自分で⑭の合計を入れたいときは「⑭の合計を自分で入力する」にチェックします。</li>
+            <li>「1年まとめ（見比べ）」では、①〜⑭と内訳を、1月〜12月・年間合計・2025年実績・2025年比で横に並べて見くらべられます。いちばん上の「年間収支」には、収入合計 − 支出合計 ＝ 差引 が出ます。「印刷する」でA4横1枚に印刷できます。</li>
+            <li>「公共料金くらべ」では、光熱費・水道・電話・NHK・⑥セゾン本体・本体との差だけを大きく見くらべられます。いちばん高い月は黄色、金額が大きい月ほど色が濃くなります。</li>
+            <li>「収入の部」では、2026年度の手書きの収入表の金額（基礎年金・共済年金6回、その他の収入4件）が入っています。金額・日付・内容はタップして直せます。①合計・②合計・収入合計は自動で計算されます。</li>
+            <li>1年分の数字を消すときは、「1年まとめ（見比べ）」の下にある「この年の〈支出部〉の数字を消す」をおします（2回たずねます）。</li>
+          </ol>
+          <h4>たいせつなこと</h4>
+          <ul>
+            <li>数字は、このiPadのブラウザの中だけに保存されます。インターネットには送られません。</li>
+            <li>この〈収支部〉のページは、白ゆり家計簿の本体とは別に保存されます。白ゆり家計簿の数字が変わることはありません。</li>
+            <li>いつもと同じ開き方（LINEのトークから開く）で見てください。Safariなど別のブラウザから開くと、数字は別々に保存されます。</li>
+            <li>ブラウザの「履歴とWebサイトデータを消去」をおこなうと、保存した数字も消えることがあります。</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </main>
+
+  <div class="bottom-nav" id="monthNav" aria-label="月の移動">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn" id="prevMonth">← 前の月へ</button>
+      <button type="button" class="nav-btn next" id="nextMonth">次の月へ →</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDesc">
+    <h2 id="modalTitle">…</h2>
+    <p id="modalDesc">…</p>
+    <div class="modal-btns">
+      <button type="button" class="btn-modal cancel" id="modalCancel">やめる</button>
+      <button type="button" class="btn-modal ok-next" id="modalOk">つぎへ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<div id="printSheet" aria-hidden="true"></div>
+
+<noscript>
+  <div class="wrap" style="padding-top:20px;">
+    <p class="warn-banner">このページを使うには、ブラウザのJavaScriptを有効にしてください。</p>
+  </div>
+</noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  var YEARS = [2025, 2026, 2027];
+  var REF_YEAR = 2025;
+  var DATA_KEY = 'shishutsu_kakeibo_v1';
+  var UI_KEY = 'shishutsu_kakeibo_ui_v1';
+  var DEFAULT_YEAR = 2026;
+  var INCOME_KEY = 'shishutsu_kakeibo_income_v1';
+  var INC_NENKIN_ROWS = 6;
+  var INC_OTHER_MIN_ROWS = 4;
+  var INC_OTHER_MAX_ROWS = 10;
+
+  var NUMS = ['①','②','③','④','⑤','⑥','⑦','⑧','⑨','⑩','⑪','⑫','⑬','⑭'];
+  var ITEMS = [
+    ['shakai', '社会保障（税金）'],
+    ['coop', 'COOP（生協）'],
+    ['kokoro', 'こころ（ライトハウス）'],
+    ['holos', 'ホロス'],
+    ['jcb', 'JCB'],
+    ['sezon', 'セゾン（公共料金）'],
+    ['kanri', '管理費'],
+    ['fordays', 'フォーデイズ'],
+    ['iryo', '医療費'],
+    ['kosai', '交際費'],
+    ['keiai', 'ケイアイ'],
+    ['genkin', '現金（和江預）'],
+    ['kakeihi', '家計費（概算）×3'],
+    ['hokenbochi', '保険・墓地管理']
+  ];
+  var ITEM_KEYS = ITEMS.map(function (f) { return f[0]; });
+  var SEZON_SUBS = [
+    ['netsu', '光熱費'],
+    ['suido', '水道'],
+    ['denwa', '電話'],
+    ['nhk', 'NHK']
+  ];
+  var HOKEN_SUBS = [
+    ['jishin', '保険（都民共済）地震・火災'],
+    ['kazai', '保険（都民共済）家財'],
+    ['bochi', '墓地管理費'],
+    ['aflac', 'アフラック（港大・実優）']
+  ];
+  var SEZON_KEYS = SEZON_SUBS.map(function (f) { return f[0]; });
+  var HOKEN_KEYS = HOKEN_SUBS.map(function (f) { return f[0]; });
+
+  /* 2025年（令和7年）の実績：手書きの家計簿（写真）の確定値（年額のみ） */
+  var REF_2025 = {
+    items: {
+      shakai: 362600, coop: 150045, kokoro: 108664, holos: 94796, jcb: 651105,
+      sezon: 243538, kanri: 486840, fordays: 188540, iryo: 548499, kosai: 555000,
+      keiai: 7800, genkin: 500000, kakeihi: 680000, hokenbochi: 28300
+    },
+    sezon: { netsu: 177460, suido: 23817, denwa: 19665, nhk: 21765 },
+    hoken: { jishin: 6825, kazai: 8400, bochi: 8400, aflac: 4675 },
+    memos: { kosai: '松田 355,000 ／ 弘子 200,000' },
+    hokenManual: false
+  };
+
+  /* 2026年（令和8年）の参考値：手書きの家計簿（写真 IMG_5619）の年間表の確定値（年額のみ・入力済み11項目） */
+  var REF_2026 = {
+    items: {
+      shakai: 446600, coop: 163765, kokoro: 117329, holos: 92322, jcb: 537616,
+      sezon: 247616, kanri: 486840, fordays: 128840, iryo: 0, kosai: 490000,
+      keiai: 7800, genkin: 520000, kakeihi: 0, hokenbochi: 0
+    },
+    sezon: { netsu: 0, suido: 0, denwa: 0, nhk: 0 },
+    hoken: { jishin: 0, kazai: 0, bochi: 0, aflac: 0 },
+    memos: { genkin: '掃除機 7万 ／ 法事 9万' },
+    hokenManual: false
+  };
+  var ANNUAL_REFS = { '2025': REF_2025, '2026': REF_2026 };
+
+  /* 2026年度（令和8年度）の収入：手書きの収入表（写真 IMG_5620）の確定値 */
+  var INCOME_DEFAULT = {
+    '2026': {
+      nenkin: [
+        { date: '2/13', amount: 415741 },
+        { date: '4/15', amount: 424928 },
+        { date: '6/15', amount: 434064 },
+        { date: '8/14', amount: 426967 },
+        { date: '10/15', amount: 420767 },
+        { date: '12/15', amount: 421167 }
+      ],
+      other: [
+        { date: '4/4', name: '第一フロンティア（生保・外貨）', amount: 397028 },
+        { date: '4/20頃', name: '第一フロンティア（生保・外貨）', amount: 176063 },
+        { date: '1/4', name: '第一フロンティア（円建）', amount: 82000 },
+        { date: '', name: '選べる安心信託', amount: 1200000 }
+      ]
+    }
+  };
+
+  function $(id) { return document.getElementById(id); }
+  var nf = new Intl.NumberFormat('ja-JP');
+
+  function fmtN(n) { return nf.format(n); }
+  function yen(n) { return (n < 0 ? '−¥' : '¥') + nf.format(Math.abs(n)); }
+  function plain(n) { return (n < 0 ? '−' : '') + nf.format(Math.abs(n)); }
+  function signedYen(n) { return (n > 0 ? '+¥' : n < 0 ? '−¥' : '¥') + nf.format(Math.abs(n)); }
+  function signedPlain(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + nf.format(Math.abs(n)); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  /* ---------- 保存が使えるか確認 ---------- */
+  var storageOK = true;
+  try {
+    var testKey = '__shishutsu_kakeibo_test__';
+    localStorage.setItem(testKey, '1');
+    localStorage.removeItem(testKey);
+  } catch (err) {
+    storageOK = false;
+  }
+
+  function parseDigits(str) {
+    var d = String(str).replace(/[^\d]/g, '');
+    if (d.length > 10) d = d.slice(0, 10);
+    d = d.replace(/^0+(?=\d)/, '');
+    if (!d || d === '0') return 0;
+    var n = Number(d);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function toAmount(v) {
+    var n = Number(v);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    return Math.min(Math.round(n), 9999999999);
+  }
+
+  /* ---------- 計算 ---------- */
+  function calcMonth(md) {
+    md = md || {};
+    var items = md.items || {}, sez = md.sezon || {}, hok = md.hoken || {};
+    var sezonSubSum = 0, hokenSubSum = 0, i;
+    for (i = 0; i < SEZON_KEYS.length; i++) sezonSubSum += sez[SEZON_KEYS[i]] || 0;
+    for (i = 0; i < HOKEN_KEYS.length; i++) hokenSubSum += hok[HOKEN_KEYS[i]] || 0;
+    var vals = {};
+    for (i = 0; i < ITEM_KEYS.length; i++) { var k = ITEM_KEYS[i]; vals[k] = items[k] || 0; }
+    if (!md.hokenManual) vals.hokenbochi = hokenSubSum;
+    var total = 0;
+    for (i = 0; i < ITEM_KEYS.length; i++) total += vals[ITEM_KEYS[i]] || 0;
+    return {
+      vals: vals,
+      total: total,
+      sezonMain: vals.sezon,
+      sezonSubSum: sezonSubSum,
+      sezonDiff: vals.sezon - sezonSubSum,
+      sezonHasMain: vals.sezon > 0,
+      sezonHasSub: sezonSubSum > 0,
+      hokenMain: vals.hokenbochi,
+      hokenSubSum: hokenSubSum,
+      hokenDiff: vals.hokenbochi - hokenSubSum,
+      hokenManual: !!md.hokenManual
+    };
+  }
+  var REF_CALC = calcMonth(REF_2025);
+  var REF_CALC_2026 = calcMonth(REF_2026);
+  var ANNUAL_REF_CALCS = { '2025': REF_CALC, '2026': REF_CALC_2026 };
+
+  /* ---------- 状態 ---------- */
+  var nowMonth = Math.min(12, Math.max(1, new Date().getMonth() + 1));
+  var state = { year: DEFAULT_YEAR, month: nowMonth, tab: 'input' };
+  var store = { years: {} };
+  var incStore = { years: {} };
+
+  function loadUI() {
+    try {
+      var raw = localStorage.getItem(UI_KEY);
+      if (!raw) return;
+      var ui = JSON.parse(raw);
+      if (ui && YEARS.indexOf(ui.year) !== -1) state.year = ui.year;
+      if (ui && typeof ui.month === 'number' && ui.month >= 1 && ui.month <= 12) state.month = Math.floor(ui.month);
+      if (ui && (ui.tab === 'input' || ui.tab === 'summary' || ui.tab === 'utility' || ui.tab === 'income')) state.tab = ui.tab;
+    } catch (err) {}
+  }
+
+  function saveUI() {
+    try {
+      localStorage.setItem(UI_KEY, JSON.stringify({ year: state.year, month: state.month, tab: state.tab }));
+    } catch (err) {}
+  }
+
+  /* ---------- 保存データ ---------- */
+  function sanitizeMonth(sm) {
+    if (!sm || typeof sm !== 'object') return null;
+    var md = { items: {}, sezon: {}, hoken: {}, memos: {}, hokenManual: !!sm.hokenManual };
+    var any = false, i, k, v;
+    var si = (sm.items && typeof sm.items === 'object') ? sm.items : {};
+    for (i = 0; i < ITEM_KEYS.length; i++) { k = ITEM_KEYS[i]; v = toAmount(si[k]); if (v > 0) { md.items[k] = v; any = true; } }
+    var ss = (sm.sezon && typeof sm.sezon === 'object') ? sm.sezon : {};
+    for (i = 0; i < SEZON_KEYS.length; i++) { k = SEZON_KEYS[i]; v = toAmount(ss[k]); if (v > 0) { md.sezon[k] = v; any = true; } }
+    var sh = (sm.hoken && typeof sm.hoken === 'object') ? sm.hoken : {};
+    for (i = 0; i < HOKEN_KEYS.length; i++) { k = HOKEN_KEYS[i]; v = toAmount(sh[k]); if (v > 0) { md.hoken[k] = v; any = true; } }
+    var smm = (sm.memos && typeof sm.memos === 'object') ? sm.memos : {};
+    for (i = 0; i < ITEM_KEYS.length; i++) {
+      k = ITEM_KEYS[i];
+      var t = smm[k];
+      if (typeof t === 'string') {
+        t = t.replace(/[\r\n\t]+/g, ' ').trim().slice(0, 80);
+        if (t) { md.memos[k] = t; any = true; }
+      }
+    }
+    if (!md.hokenManual) delete md.items.hokenbochi;
+    return (any || md.hokenManual) ? md : null;
+  }
+
+  function cloneMonth(md) {
+    var out = { items: {}, sezon: {}, hoken: {}, memos: {}, hokenManual: !!md.hokenManual };
+    var k;
+    for (k in md.items) if (md.items[k] > 0) out.items[k] = md.items[k];
+    for (k in md.sezon) if (md.sezon[k] > 0) out.sezon[k] = md.sezon[k];
+    for (k in md.hoken) if (md.hoken[k] > 0) out.hoken[k] = md.hoken[k];
+    for (k in md.memos) if (md.memos[k]) out.memos[k] = md.memos[k];
+    if (!out.hokenManual) delete out.items.hokenbochi;
+    return out;
+  }
+
+  function loadStore() {
+    store = { years: {} };
+    try {
+      var raw = localStorage.getItem(DATA_KEY);
+      if (!raw) return;
+      var obj = JSON.parse(raw);
+      if (!obj || typeof obj !== 'object' || !obj.years || typeof obj.years !== 'object') return;
+      for (var yk in obj.years) {
+        var yn = Number(yk);
+        if (YEARS.indexOf(yn) === -1 || yn === REF_YEAR) continue;
+        var yo = obj.years[yk];
+        if (!yo || typeof yo !== 'object' || !yo.months || typeof yo.months !== 'object') continue;
+        var mo = {};
+        for (var m = 1; m <= 12; m++) {
+          var md = sanitizeMonth(yo.months[String(m)]);
+          if (md) mo[String(m)] = md;
+        }
+        if (Object.keys(mo).length) store.years[String(yn)] = { months: mo };
+      }
+    } catch (err) { store = { years: {} }; }
+  }
+
+  function saveStore() {
+    if (!storageOK) return;
+    try {
+      var payload = { version: 1, savedAt: new Date().toISOString(), years: {} };
+      for (var yk in store.years) {
+        if (Number(yk) === REF_YEAR) continue;
+        var mo = store.years[yk].months || {};
+        var out = {};
+        for (var m = 1; m <= 12; m++) if (mo[String(m)]) out[String(m)] = cloneMonth(mo[String(m)]);
+        if (Object.keys(out).length) payload.years[yk] = { months: out };
+      }
+      localStorage.setItem(DATA_KEY, JSON.stringify(payload));
+    } catch (err) {}
+  }
+
+  function curMonths() {
+    if (state.year === REF_YEAR) return null;
+    var yk = String(state.year);
+    if (!store.years[yk]) store.years[yk] = { months: {} };
+    if (!store.years[yk].months) store.years[yk].months = {};
+    return store.years[yk].months;
+  }
+
+  function getMonth(m, create) {
+    var months = curMonths();
+    if (!months) return null;
+    var md = months[String(m)];
+    if (!md && create) md = months[String(m)] = { items: {}, sezon: {}, hoken: {}, memos: {}, hokenManual: false };
+    return md || null;
+  }
+
+  function monthHasData(md) {
+    if (!md) return false;
+    var k;
+    for (k in md.items) if ((md.items[k] || 0) > 0) return true;
+    for (k in md.sezon) if ((md.sezon[k] || 0) > 0) return true;
+    for (k in md.hoken) if ((md.hoken[k] || 0) > 0) return true;
+    for (k in md.memos) if (md.memos[k]) return true;
+    return false;
+  }
+
+  function cleanupMonth(m) {
+    var months = curMonths();
+    if (!months) return;
+    var md = months[String(m)];
+    if (!md) return;
+    if (!monthHasData(md) && !md.hokenManual) delete months[String(m)];
+  }
+
+  function setAmount(m, key, value) {
+    if (state.year === REF_YEAR) return;
+    var md = getMonth(m, true);
+    if (value > 0) md.items[key] = value; else delete md.items[key];
+    cleanupMonth(m);
+    saveStore();
+  }
+
+  function setSub(m, group, key, value) {
+    if (state.year === REF_YEAR) return;
+    var md = getMonth(m, true);
+    if (!md[group]) md[group] = {};
+    if (value > 0) md[group][key] = value; else delete md[group][key];
+    cleanupMonth(m);
+    saveStore();
+  }
+
+  function setMemo(m, key, text) {
+    if (state.year === REF_YEAR) return;
+    var md = getMonth(m, true);
+    var t = String(text || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 80);
+    if (t) md.memos[key] = t; else delete md.memos[key];
+    cleanupMonth(m);
+    saveStore();
+  }
+
+  function setHokenManual(m, on) {
+    if (state.year === REF_YEAR) return;
+    var md = getMonth(m, true);
+    md.hokenManual = !!on;
+    if (on) {
+      var sub = 0;
+      for (var i = 0; i < HOKEN_KEYS.length; i++) sub += md.hoken[HOKEN_KEYS[i]] || 0;
+      if (sub > 0 && !(md.items.hokenbochi > 0)) md.items.hokenbochi = sub;
+    } else {
+      delete md.items.hokenbochi;
+    }
+    cleanupMonth(m);
+    saveStore();
+  }
+
+  function hasYearData(y) {
+    if (y === REF_YEAR) return true;
+    var yo = store.years[String(y)];
+    if (!yo || !yo.months) return false;
+    for (var m = 1; m <= 12; m++) if (monthHasData(yo.months[String(m)])) return true;
+    return false;
+  }
+
+  function annualOnlyYear(ref, refCalc) {
+    var emptyMonths = [], m, i;
+    for (m = 1; m <= 12; m++) emptyMonths.push({ md: {}, calc: calcMonth({}), empty: true });
+    var totalsRef = {};
+    for (i = 0; i < ITEM_KEYS.length; i++) totalsRef[ITEM_KEYS[i]] = refCalc.vals[ITEM_KEYS[i]] || 0;
+    return {
+      annualOnly: true, months: emptyMonths, active: 0, totals: totalsRef,
+      sezonSubTot: { netsu: ref.sezon.netsu, suido: ref.sezon.suido, denwa: ref.sezon.denwa, nhk: ref.sezon.nhk },
+      hokenSubTot: { jishin: ref.hoken.jishin, kazai: ref.hoken.kazai, bochi: ref.hoken.bochi, aflac: ref.hoken.aflac },
+      sezonMainTotal: refCalc.sezonMain, sezonSubTotal: refCalc.sezonSubSum, sezonDiff: refCalc.sezonDiff,
+      hokenMainTotal: refCalc.hokenMain, hokenSubTotal: refCalc.hokenSubSum, hokenDiff: refCalc.hokenDiff,
+      sezonNoBreakdown: refCalc.sezonSubSum === 0 && refCalc.sezonMain > 0,
+      total: refCalc.total,
+      avg: function () { return null; }
+    };
+  }
+
+  function annualRefFor(y) { return ANNUAL_REFS[String(y)] || null; }
+  function annualRefCalcFor(y) { return ANNUAL_REF_CALCS[String(y)] || null; }
+
+  function calcYear(y) {
+    var i, k, m;
+    if (y === REF_YEAR) return annualOnlyYear(REF_2025, REF_CALC);
+    var yo = store.years[String(y)];
+    var monthsObj = (yo && yo.months) ? yo.months : {};
+    var totals = {}, sezSubTot = {}, hokSubTot = {};
+    for (i = 0; i < ITEM_KEYS.length; i++) totals[ITEM_KEYS[i]] = 0;
+    for (i = 0; i < SEZON_KEYS.length; i++) sezSubTot[SEZON_KEYS[i]] = 0;
+    for (i = 0; i < HOKEN_KEYS.length; i++) hokSubTot[HOKEN_KEYS[i]] = 0;
+    var months = [], active = 0;
+    for (m = 1; m <= 12; m++) {
+      var md = monthsObj[String(m)] || {};
+      var mc = calcMonth(md);
+      var has = monthHasData(md);
+      months.push({ md: md, calc: mc, empty: !has });
+      if (has) active++;
+      for (i = 0; i < ITEM_KEYS.length; i++) { k = ITEM_KEYS[i]; totals[k] += mc.vals[k] || 0; }
+      for (i = 0; i < SEZON_KEYS.length; i++) { k = SEZON_KEYS[i]; sezSubTot[k] += (md.sezon || {})[k] || 0; }
+      for (i = 0; i < HOKEN_KEYS.length; i++) { k = HOKEN_KEYS[i]; hokSubTot[k] += (md.hoken || {})[k] || 0; }
+    }
+    var total = 0;
+    for (i = 0; i < ITEM_KEYS.length; i++) total += totals[ITEM_KEYS[i]] || 0;
+    /* 手書き年間表の参考値がある年（2026年）は、月ごとの入力がまだ無いあいだ参考値を見せる */
+    if (total === 0 && annualRefFor(y)) return annualOnlyYear(annualRefFor(y), annualRefCalcFor(y));
+    var szSub = 0, hkSub = 0;
+    for (i = 0; i < SEZON_KEYS.length; i++) szSub += sezSubTot[SEZON_KEYS[i]];
+    for (i = 0; i < HOKEN_KEYS.length; i++) hkSub += hokSubTot[HOKEN_KEYS[i]];
+    return {
+      annualOnly: false, months: months, active: active, totals: totals,
+      sezonSubTot: sezSubTot, hokenSubTot: hokSubTot,
+      sezonMainTotal: totals.sezon, sezonSubTotal: szSub, sezonDiff: totals.sezon - szSub,
+      hokenMainTotal: totals.hokenbochi, hokenSubTotal: hkSub, hokenDiff: totals.hokenbochi - hkSub,
+      sezonNoBreakdown: false,
+      total: total,
+      avg: function (v) { return active ? Math.round(v / active) : null; }
+    };
+  }
+
+  function peakOf(arr) {
+    var maxM = 0, maxV = 0, minM = 0, minV = Infinity;
+    for (var i = 0; i < 12; i++) {
+      var v = arr[i] || 0;
+      if (v <= 0) continue;
+      if (v > maxV) { maxV = v; maxM = i + 1; }
+      if (v < minV) { minV = v; minM = i + 1; }
+    }
+    if (maxM === 0) return null;
+    return { maxMonth: maxM, maxVal: maxV, minMonth: minM, minVal: minV };
+  }
+
+  /* ---------- 月ごとの入力フォーム ---------- */
+  var inputs = {};
+  var memoInputs = {};
+  var subInputs = {};
+  var monthBtns = [];
+
+  function itemRow(idx) {
+    var key = ITEMS[idx][0];
+    var label = NUMS[idx] + ' ' + ITEMS[idx][1];
+    var ph = (key === 'kosai') ? 'メモ（任意）例：松田 355,000 ／ 弘子 200,000' : 'メモ（任意）';
+    var linked = (key === 'hokenbochi');
+    return '' +
+      '<div class="row item-row">' +
+        '<div class="item-line">' +
+          '<label class="row-label" for="in-' + key + '">' + label + (linked ? '<span class="auto-tag" id="autoTagHoken">内訳の合計から自動</span>' : '') + '</label>' +
+          '<span class="amount">' +
+            '<span class="yen" aria-hidden="true">¥</span>' +
+            '<input id="in-' + key + '" data-sh="' + key + '" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="0" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="' + ITEMS[idx][1] + 'の金額"' + (linked ? ' readonly' : '') + '>' +
+          '</span>' +
+        '</div>' +
+        '<input class="item-memo" id="memo-' + key + '" data-memo="' + key + '" type="text" maxlength="60" placeholder="' + ph + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="' + ITEMS[idx][1] + 'のメモ">' +
+      '</div>';
+  }
+
+  function subRow(group, key, label) {
+    var pre = (group === 'sezon') ? 'sz' : 'hk';
+    return '' +
+      '<label class="row sub-row" for="in-' + pre + '-' + key + '">' +
+        '<span class="row-label">' + label + '</span>' +
+        '<span class="amount sub-amount">' +
+          '<span class="yen" aria-hidden="true">¥</span>' +
+          '<input id="in-' + pre + '-' + key + '" data-sub="' + group + ':' + key + '" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="0" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="' + label + 'の金額">' +
+        '</span>' +
+      '</label>';
+  }
+
+  function buildMonthForm() {
+    var first = '', second = '', i;
+    for (i = 0; i < 6; i++) first += itemRow(i);
+    for (i = 6; i < ITEMS.length; i++) second += itemRow(i);
+    var sezonSubs = '', hokenSubs = '';
+    for (i = 0; i < SEZON_SUBS.length; i++) sezonSubs += subRow('sezon', SEZON_SUBS[i][0], SEZON_SUBS[i][1]);
+    for (i = 0; i < HOKEN_SUBS.length; i++) hokenSubs += subRow('hoken', HOKEN_SUBS[i][0], HOKEN_SUBS[i][1]);
+
+    $('monthForm').innerHTML = '' +
+      '<section class="card" aria-labelledby="ttlA">' +
+        '<h3 class="card-title" id="ttlA">〈支出部〉①〜⑥</h3>' +
+        '<div class="rows">' + first +
+          '<div class="sub-box" id="sezonBox">' +
+            '<h4 class="sub-box-title"><span class="sub-no">⑥</span>セゾン（公共料金）の内訳</h4>' +
+            '<div class="rows">' + sezonSubs +
+              '<div class="row calc"><span class="row-label">内訳合計</span><output class="calc-value" id="outSezonSub" aria-label="セゾン内訳の合計">¥0</output></div>' +
+            '</div>' +
+            '<p class="diff-box hint" id="sezonDiff" aria-live="polite"></p>' +
+            '<button type="button" class="apply-btn" id="sezonApply" hidden>内訳合計を ⑥セゾン本体に入れる</button>' +
+          '</div>' +
+        '</div>' +
+      '</section>' +
+      '<section class="card" aria-labelledby="ttlB">' +
+        '<h3 class="card-title" id="ttlB">〈支出部〉⑦〜⑭</h3>' +
+        '<div class="rows">' + second +
+          '<div class="sub-box" id="hokenBox">' +
+            '<h4 class="sub-box-title"><span class="sub-no">⑭</span>保険・墓地管理の内訳</h4>' +
+            '<div class="rows">' + hokenSubs +
+              '<div class="row calc"><span class="row-label">内訳合計</span><output class="calc-value" id="outHokenSub" aria-label="保険・墓地管理の内訳合計">¥0</output></div>' +
+            '</div>' +
+            '<label class="toggle"><input type="checkbox" id="chkHokenManual"><span>⑭の合計を自分で入力する<span class="toggle-note">（チェックしないときは、上の内訳の合計を自動で使います）</span></span></label>' +
+            '<p class="diff-box hint" id="hokenDiff" aria-live="polite"></p>' +
+          '</div>' +
+        '</div>' +
+      '</section>' +
+      '<section class="card totals-card" aria-label="自動で計算された合計">' +
+        '<div class="big-row">' +
+          '<span class="big-label">〈支出部〉合計<small>（①〜⑭の合計）</small></span>' +
+          '<output class="big-value" id="outTotal" aria-label="支出部の合計">¥0</output>' +
+        '</div>' +
+      '</section>';
+
+    inputs = {}; memoInputs = {}; subInputs = {};
+    var els = document.querySelectorAll('#monthForm input[data-sh]');
+    for (i = 0; i < els.length; i++) inputs[els[i].dataset.sh] = els[i];
+    var mels = document.querySelectorAll('#monthForm input[data-memo]');
+    for (i = 0; i < mels.length; i++) memoInputs[mels[i].dataset.memo] = mels[i];
+    var sels = document.querySelectorAll('#monthForm input[data-sub]');
+    for (i = 0; i < sels.length; i++) subInputs[sels[i].dataset.sub] = sels[i];
+  }
+
+  function buildMonthGrid() {
+    var grid = $('monthGrid');
+    monthBtns = [];
+    for (var m = 1; m <= 12; m++) {
+      (function (month) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'month-btn';
+        b.dataset.month = String(month);
+        b.innerHTML = '<span class="m-num">' + month + '月</span>';
+        b.addEventListener('click', function () { goMonth(month, false); });
+        grid.appendChild(b);
+        monthBtns.push(b);
+      })(m);
+    }
+  }
+
+  function updateMonthMarks() {
+    var months = (state.year === REF_YEAR) ? null : (store.years[String(state.year)] && store.years[String(state.year)].months);
+    for (var i = 0; i < monthBtns.length; i++) {
+      var b = monthBtns[i];
+      var m = Number(b.dataset.month);
+      var has = !!(months && monthHasData(months[String(m)]));
+      var mark = b.querySelector('.mark');
+      if (has && !mark) {
+        mark = document.createElement('span');
+        mark.className = 'mark';
+        mark.textContent = '✓';
+        mark.setAttribute('aria-hidden', 'true');
+        b.appendChild(mark);
+      } else if (!has && mark) {
+        mark.parentNode.removeChild(mark);
+      }
+      if (has) b.classList.add('has-data'); else b.classList.remove('has-data');
+      b.setAttribute('aria-label', m + '月' + (has ? '（入力あり）' : ''));
+    }
+  }
+
+  function updateMonthSelection() {
+    $('monthTitle').textContent = state.month + '月';
+    for (var i = 0; i < monthBtns.length; i++) {
+      var b = monthBtns[i];
+      var on = Number(b.dataset.month) === state.month;
+      if (on) b.classList.add('active'); else b.classList.remove('active');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function applyHokenMode() {
+    var cb = $('chkHokenManual'), inp = inputs.hokenbochi, tag = $('autoTagHoken');
+    if (!cb || !inp) return;
+    if (cb.checked) {
+      inp.readOnly = false;
+      inp.classList.remove('is-auto');
+      if (tag) tag.textContent = '手入力';
+    } else {
+      inp.readOnly = true;
+      inp.classList.add('is-auto');
+      if (tag) tag.textContent = '内訳の合計から自動';
+    }
+  }
+
+  function fillInputs() {
+    var md = getMonth(state.month, false) || { items: {}, sezon: {}, hoken: {}, memos: {} };
+    var i, k, v;
+    for (i = 0; i < ITEM_KEYS.length; i++) { k = ITEM_KEYS[i]; v = (md.items || {})[k] || 0; if (inputs[k]) inputs[k].value = v ? fmtN(v) : ''; }
+    for (i = 0; i < SEZON_KEYS.length; i++) { k = SEZON_KEYS[i]; v = (md.sezon || {})[k] || 0; if (subInputs['sezon:' + k]) subInputs['sezon:' + k].value = v ? fmtN(v) : ''; }
+    for (i = 0; i < HOKEN_KEYS.length; i++) { k = HOKEN_KEYS[i]; v = (md.hoken || {})[k] || 0; if (subInputs['hoken:' + k]) subInputs['hoken:' + k].value = v ? fmtN(v) : ''; }
+    for (i = 0; i < ITEM_KEYS.length; i++) { k = ITEM_KEYS[i]; if (memoInputs[k]) memoInputs[k].value = (md.memos || {})[k] || ''; }
+    $('chkHokenManual').checked = !!md.hokenManual;
+    applyHokenMode();
+    updateMonthCalc();
+  }
+
+  function updateMonthCalc() {
+    var md = getMonth(state.month, false) || {};
+    var c = calcMonth(md);
+    if (!c.hokenManual && inputs.hokenbochi) inputs.hokenbochi.value = c.hokenSubSum ? fmtN(c.hokenSubSum) : '';
+    $('outSezonSub').textContent = yen(c.sezonSubSum);
+    $('outHokenSub').textContent = yen(c.hokenSubSum);
+    $('outTotal').textContent = yen(c.total);
+
+    var sd = $('sezonDiff'), apply = $('sezonApply');
+    if (!c.sezonHasMain && !c.sezonHasSub) {
+      sd.className = 'diff-box hint';
+      sd.textContent = '内訳を入れると、内訳合計と ⑥セゾン本体との差が出ます。';
+      apply.hidden = true;
+    } else if (c.sezonHasMain && !c.sezonHasSub) {
+      sd.className = 'diff-box hint';
+      sd.textContent = '内訳（光熱費・水道・電話・NHK）を入れると、⑥本体との差が出ます。';
+      apply.hidden = true;
+    } else if (!c.sezonHasMain) {
+      sd.className = 'diff-box warn';
+      sd.innerHTML = '⑥セゾン本体がまだ空欄です（内訳合計 ' + yen(c.sezonSubSum) + '）';
+      apply.hidden = false;
+    } else if (c.sezonDiff === 0) {
+      sd.className = 'diff-box ok';
+      sd.innerHTML = '✓ ⑥セゾン本体と内訳合計がぴったり一致しています（' + yen(c.sezonMain) + '）';
+      apply.hidden = true;
+    } else {
+      sd.className = 'diff-box warn';
+      sd.innerHTML = 'セゾン本体との差：<strong>' + yen(Math.abs(c.sezonDiff)) + '</strong>（本体 ' + yen(c.sezonMain) + ' − 内訳合計 ' + yen(c.sezonSubSum) + '）';
+      apply.hidden = false;
+    }
+
+    var hd = $('hokenDiff');
+    if (!c.hokenManual) {
+      hd.className = 'diff-box hint';
+      hd.textContent = c.hokenSubSum > 0 ? ('内訳合計 ' + yen(c.hokenSubSum) + ' を ⑭ の合計として使っています。') : '内訳を入れると、その合計が ⑭ の合計になります。';
+    } else if (c.hokenDiff === 0) {
+      hd.className = 'diff-box ok';
+      hd.innerHTML = '✓ ⑭本体と内訳合計が一致しています';
+    } else {
+      hd.className = 'diff-box warn';
+      hd.innerHTML = '⑭本体と内訳合計の差：<strong>' + yen(Math.abs(c.hokenDiff)) + '</strong>（本体 ' + yen(c.hokenMain) + ' − 内訳合計 ' + yen(c.hokenSubSum) + '）';
+    }
+  }
+
+  function updateMonthNav() {
+    $('prevMonth').disabled = (state.month <= 1);
+    $('nextMonth').disabled = (state.month >= 12);
+  }
+
+  /* ---------- 2025年と2026年の支出くらべ／2026年の参考値カード ---------- */
+  function countFilledItems(totals) {
+    var n = 0;
+    for (var i = 0; i < ITEM_KEYS.length; i++) if ((totals[ITEM_KEYS[i]] || 0) > 0) n++;
+    return n;
+  }
+
+  function updateYearCompare() {
+    var y25 = REF_CALC.total;
+    var c26 = calcYear(2026);
+    var y26 = c26.total;
+    $('yc2025').textContent = yen(y25);
+    $('yc2026').textContent = y26 ? yen(y26) : '—';
+    $('yc2025Sub').textContent = '手書き年間表の実績（' + countFilledItems(REF_CALC.vals) + '項目）';
+    if (c26.annualOnly) {
+      $('yc2026Sub').textContent = '手書き年間表の参考値（' + countFilledItems(c26.totals) + '項目）';
+    } else if (y26) {
+      $('yc2026Sub').textContent = '月ごとの入力の合計（参考値 ' + yen(REF_CALC_2026.total) + '）';
+    } else {
+      $('yc2026Sub').textContent = 'まだ数字がありません';
+    }
+    var diff = $('ycDiff');
+    if (!y26) {
+      diff.textContent = '';
+      diff.className = 'yc-diff';
+      return;
+    }
+    var d = y26 - y25;
+    if (d === 0) {
+      diff.innerHTML = '2026年と2025年は同じ金額です。';
+      diff.className = 'yc-diff';
+    } else {
+      diff.innerHTML = '2026年は 2025年より <strong>' + yen(Math.abs(d)) + '</strong> ' + (d > 0 ? '多い' : '少ない') + '（2026年 − 2025年：' + signedYen(d) + '）';
+      diff.className = 'yc-diff' + (d > 0 ? ' up' : ' down');
+    }
+  }
+
+  function updateRef2026Card() {
+    var card = $('ref2026Card');
+    if (!card) return;
+    $('ref2026Total').textContent = yen(REF_CALC_2026.total);
+    $('ref2026TotalLabel').textContent = '参考合計（入力済み' + countFilledItems(REF_CALC_2026.vals) + '項目）';
+    $('ref2026Memo').textContent = REF_2026.memos.genkin || '';
+    var c26 = calcYear(2026);
+    var st = $('ref2026Status');
+    if (c26.annualOnly) {
+      st.textContent = 'いまは月ごとの入力がありません。「1年まとめ（見比べ）」では、この参考値と 2025年 を並べて見られます。';
+    } else {
+      var activeMonths = 0;
+      var m26 = (store.years['2026'] && store.years['2026'].months) || {};
+      for (var m = 1; m <= 12; m++) if (monthHasData(m26[String(m)])) activeMonths++;
+      st.textContent = '月ごとの入力が ' + activeMonths + 'か月分あります。いまは入力した数字が「1年まとめ」に使われています（手書き年間表の参考値は ' + yen(REF_CALC_2026.total) + '）。';
+    }
+  }
+
+  /* ---------- 1年まとめ（見比べ） ---------- */
+  function updateSummary() {
+    var y = calcYear(state.year);
+    var isRef = (state.year === REF_YEAR);
+    var annualOnly = !!y.annualOnly;
+    var annualRef = annualOnly ? annualRefFor(state.year) : null;
+    $('sumTotal').textContent = yen(y.total);
+    $('sumRefTag').hidden = !(annualOnly && !isRef);
+
+    var vs = $('sumVsRef');
+    if (isRef || !y.total) { vs.textContent = '—'; vs.className = 'sum-value'; }
+    else {
+      var dv = y.total - REF_CALC.total;
+      vs.textContent = signedYen(dv);
+      vs.className = 'sum-value' + (dv > 0 ? ' up' : dv < 0 ? ' down' : '');
+    }
+    $('sumMonths').textContent = annualOnly ? '年額のみ' : (y.active + 'か月');
+    $('summaryNote').textContent = isRef
+      ? '2025年（令和7年）は、写真の実績（年額・1年分の合計）です。月別の数字は入っていません。'
+      : (annualOnly
+        ? '2026年（令和8年）は、手書きの家計簿の年間表に書かれた金額（参考値・入力済み11項目）を表示しています。月別の数字はまだ入っていません。「月ごとの入力」から月ごとの数字を入れると、そちらの数字が使われます。'
+        : (y.active
+          ? '「2025年実績」は、写真に書かれていた去年（2025年）の1年分の金額です。「2025年比」は 今年の年間合計 − 2025年実績 です。'
+          : 'まだ〈支出部〉の数字が入っていません。「月ごとの入力」から数字を入れてください。'));
+
+    var head = '<tr><th class="item" scope="col">項目</th>';
+    for (var a = 1; a <= 12; a++) head += '<th scope="col">' + a + '月</th>';
+    head += '<th class="year-total" scope="col">年間合計</th><th class="ref" scope="col">2025年実績</th><th class="vs" scope="col">2025年比</th></tr>';
+
+    function row(label, monthly, total, ref, cls) {
+      var h = '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th class="item" scope="row">' + label + '</th>';
+      for (var i = 0; i < 12; i++) h += '<td class="num">' + (monthly[i] ? yen(monthly[i]) : '') + '</td>';
+      h += '<td class="num year-total">' + (total ? yen(total) : '') + '</td>';
+      h += '<td class="num ref">' + (ref ? yen(ref) : '') + '</td>';
+      var showVs = (!isRef && total > 0);
+      var dd = total - ref;
+      h += '<td class="num vs' + (showVs ? (dd > 0 ? ' up' : dd < 0 ? ' down' : '') : '') + '">' + (showVs ? signedYen(dd) : '—') + '</td></tr>';
+      return h;
+    }
+
+    var b = '';
+    for (var i = 0; i < ITEMS.length; i++) {
+      var k = ITEM_KEYS[i];
+      var mvals = y.months.map(function (x) { return x.calc.vals[k] || 0; });
+      b += row(NUMS[i] + ' ' + ITEMS[i][1], mvals, y.totals[k] || 0, REF_CALC.vals[k] || 0, '');
+      if (k === 'sezon') {
+        for (var s = 0; s < SEZON_SUBS.length; s++) {
+          var sk = SEZON_SUBS[s][0];
+          var sv = y.months.map(function (x) { return (x.md.sezon || {})[sk] || 0; });
+          b += row('内訳：' + SEZON_SUBS[s][1], sv, y.sezonSubTot[sk] || 0, REF_2025.sezon[sk], 'sub');
+        }
+      }
+      if (k === 'hokenbochi') {
+        for (var hh = 0; hh < HOKEN_SUBS.length; hh++) {
+          var hk = HOKEN_SUBS[hh][0];
+          var hv = y.months.map(function (x) { return (x.md.hoken || {})[hk] || 0; });
+          b += row('内訳：' + HOKEN_SUBS[hh][1], hv, y.hokenSubTot[hk] || 0, REF_2025.hoken[hk], 'sub');
+        }
+      }
+    }
+    b += row('合計', y.months.map(function (x) { return x.calc.total; }), y.total, REF_CALC.total, 'major');
+    $('summaryTable').innerHTML = '<thead>' + head + '</thead><tbody>' + b + '</tbody>';
+
+    /* メモ */
+    var memos = '';
+    var refMemoYear = annualRefFor(state.year);
+    $('memoOpt').textContent = annualOnly ? '手書き年間表のメモ' : (refMemoYear ? '入力した月のメモ＋手書き年間表' : '入力した月のメモ');
+    if (annualRef) {
+      for (var ri = 0; ri < ITEMS.length; ri++) {
+        var rk = ITEM_KEYS[ri];
+        var rv = (annualRef.memos || {})[rk];
+        if (rv) memos += '<div class="memo-line"><strong>' + NUMS[ri] + ' ' + ITEMS[ri][1] + '</strong>：' + esc(rv) + '</div>';
+      }
+    }
+    if (!isRef) {
+      for (var mi = 0; mi < ITEMS.length; mi++) {
+        var mk = ITEM_KEYS[mi];
+        var parts = [];
+        for (var mm = 1; mm <= 12; mm++) {
+          var md = (store.years[String(state.year)] && store.years[String(state.year)].months || {})[String(mm)];
+          var mv = md && md.memos ? md.memos[mk] : '';
+          if (mv) parts.push(mm + '月：' + esc(mv));
+        }
+        if (parts.length) memos += '<div class="memo-line"><strong>' + NUMS[mi] + ' ' + ITEMS[mi][1] + '</strong>：' + parts.join('　／　') + '</div>';
+      }
+      /* 月ごとの入力がある年でも、手書き年間表のメモ（2026年の⑫など）は残して見せる */
+      if (!annualOnly && refMemoYear) {
+        for (var rj = 0; rj < ITEMS.length; rj++) {
+          var rjk = ITEM_KEYS[rj];
+          var rjv = (refMemoYear.memos || {})[rjk];
+          if (rjv) memos += '<div class="memo-line"><strong>' + NUMS[rj] + ' ' + ITEMS[rj][1] + '</strong>：' + esc(rjv) + ' <span class="memo-src">（手書き年間表のメモ）</span></div>';
+        }
+      }
+    }
+    if (annualOnly && !isRef) {
+      var blanks = [];
+      for (var bi = 0; bi < ITEMS.length; bi++) if (!((y.totals[ITEM_KEYS[bi]] || 0) > 0)) blanks.push(NUMS[bi] + ' ' + ITEMS[bi][1]);
+      if (blanks.length) memos += '<p class="memo-none">手書きの年間表では空欄だった項目：' + blanks.join('・') + '</p>';
+    }
+    $('memoList').innerHTML = memos || '<p class="memo-none">まだメモはありません。</p>';
+
+    $('btnClear').hidden = isRef;
+    $('btnClear').textContent = 'この年の〈支出部〉の数字を消す（' + state.year + '年）';
+  }
+
+  /* ---------- 公共料金くらべ ---------- */
+  function updateUtility() {
+    var y = calcYear(state.year);
+    var isRef = (state.year === REF_YEAR);
+    var annualOnly = !!y.annualOnly;
+    var active = y.active;
+
+    $('utilTotal').textContent = (annualOnly && y.sezonNoBreakdown) ? '—' : yen(y.sezonSubTotal);
+
+    var vs = $('utilVsRef');
+    var dvs = y.sezonSubTotal - REF_CALC.sezonSubSum;
+    if (isRef || !active) { vs.textContent = '—'; vs.className = 'sum-value'; }
+    else { vs.textContent = signedYen(dvs); vs.className = 'sum-value' + (dvs > 0 ? ' up' : dvs < 0 ? ' down' : ''); }
+
+    var netsuMonthly = y.months.map(function (x) { return (x.md.sezon || {}).netsu || 0; });
+    var pkN = peakOf(netsuMonthly);
+    $('utilPeak').textContent = pkN ? (pkN.maxMonth + '月 ' + yen(pkN.maxVal)) : ((isRef || annualOnly) ? '年額のみ' : '—');
+
+    $('utilNote').textContent = isRef
+      ? '2025年は年額のみの実績です。月別・月平均はありません。差は年間合計どうしで計算しています。'
+      : (annualOnly
+        ? '2026年は、手書きの年間表に⑥セゾン（公共料金）の年間金額だけが書かれていて、内訳（光熱費・水道・電話・NHK）は書かれていません。内訳は「月ごとの入力」で入れると、ここで見くらべられます。'
+        : (active
+          ? '月平均は、〈支出部〉に数字が入っている月（' + active + 'か月分）でわり算しています。「2025年実績」は写真に書かれていた去年の1年分の金額です。'
+          : 'まだ数字が入っていません。「月ごとの入力」で、⑥セゾン本体と内訳（光熱費・水道・電話・NHK）を入れてください。'));
+
+    var head = '<tr><th class="item" scope="col">項目</th>';
+    for (var a = 1; a <= 12; a++) head += '<th scope="col">' + a + '月</th>';
+    head += '<th class="year-total" scope="col">年間合計</th><th class="avg" scope="col">月平均</th><th class="ref" scope="col">2025年実績</th><th class="vs" scope="col">2025年比</th></tr>';
+
+    function urow(label, monthly, total, ref, cls, heat) {
+      var maxV = 0, i;
+      for (i = 0; i < 12; i++) if (monthly[i] > maxV) maxV = monthly[i];
+      var h = '<tr' + (cls ? ' class="' + cls + '"' : '') + '><th class="item" scope="row">' + label + '</th>';
+      for (i = 0; i < 12; i++) {
+        var v = monthly[i] || 0;
+        if (!v) { h += '<td class="num"></td>'; continue; }
+        if (heat && maxV > 0 && v === maxV) {
+          h += '<td class="num max">' + yen(v) + '</td>';
+        } else if (heat && maxV > 0) {
+          var ratio = v / maxV;
+          h += '<td class="num heat" style="background:rgba(79,125,91,' + (0.08 + 0.30 * ratio).toFixed(2) + ')">' + yen(v) + '</td>';
+        } else {
+          h += '<td class="num">' + yen(v) + '</td>';
+        }
+      }
+      h += '<td class="num year-total">' + (total ? yen(total) : '') + '</td>';
+      h += '<td class="num avg">' + ((!isRef && active && total) ? yen(y.avg(total)) : '—') + '</td>';
+      h += '<td class="num ref">' + (ref ? yen(ref) : '') + '</td>';
+      var showVs = (!isRef && total > 0);
+      var dd = total - ref;
+      h += '<td class="num vs' + (showVs ? (dd > 0 ? ' up' : dd < 0 ? ' down' : '') : '') + '">' + (showVs ? signedYen(dd) : '—') + '</td>';
+      return h + '</tr>';
+    }
+
+    var b = '';
+    for (var s = 0; s < SEZON_SUBS.length; s++) {
+      var sk = SEZON_SUBS[s][0];
+      var mv = y.months.map(function (x) { return (x.md.sezon || {})[sk] || 0; });
+      b += urow(SEZON_SUBS[s][1], mv, y.sezonSubTot[sk] || 0, REF_2025.sezon[sk], '', true);
+    }
+    b += urow('内訳合計', y.months.map(function (x) { return x.calc.sezonSubSum; }), y.sezonSubTotal, REF_CALC.sezonSubSum, 'calc', true);
+    b += urow('⑥ セゾン本体', y.months.map(function (x) { return x.calc.sezonMain; }), y.sezonMainTotal, REF_CALC.sezonMain, '', true);
+    b += urow('本体との差', y.months.map(function (x) { return x.calc.sezonHasMain ? (x.calc.sezonMain - x.calc.sezonSubSum) : 0; }), y.sezonNoBreakdown ? 0 : y.sezonDiff, REF_CALC.sezonDiff, 'major', false);
+    $('utilTable').innerHTML = '<thead>' + head + '</thead><tbody>' + b + '</tbody>';
+
+    var pkHtml = '';
+    if (isRef) {
+      pkHtml = '<p class="peak-none">2025年は年額のみの実績のため、月別の高い月・安い月はありません。</p>';
+    } else if (annualOnly) {
+      pkHtml = '<p class="peak-none">2026年は手書きの年間表の参考値（⑥セゾンの内訳なし）のため、月別の高い月・安い月はありません。</p>';
+    } else {
+      var spec = [];
+      for (var q = 0; q < SEZON_SUBS.length; q++) {
+        (function (qq) {
+          var qk = SEZON_SUBS[qq][0];
+          spec.push({ label: SEZON_SUBS[qq][1], arr: y.months.map(function (x) { return (x.md.sezon || {})[qk] || 0; }) });
+        })(q);
+      }
+      spec.push({ label: '内訳合計', arr: y.months.map(function (x) { return x.calc.sezonSubSum; }) });
+      spec.push({ label: '⑥ セゾン本体', arr: y.months.map(function (x) { return x.calc.sezonMain; }) });
+      for (var z = 0; z < spec.length; z++) {
+        var pk = peakOf(spec[z].arr);
+        if (!pk) {
+          pkHtml += '<div class="peak-line"><strong>' + spec[z].label + '</strong><span>まだ数字がありません</span></div>';
+        } else {
+          var same = (pk.minMonth === pk.maxMonth);
+          pkHtml += '<div class="peak-line"><strong>' + spec[z].label + '</strong><span>いちばん高い月 <b>' + pk.maxMonth + '月 ' + yen(pk.maxVal) + '</b>' + (same ? '' : '　いちばん安い月 <b>' + pk.minMonth + '月 ' + yen(pk.minVal) + '</b>') + '</span></div>';
+        }
+      }
+    }
+    $('utilPeaks').innerHTML = pkHtml;
+  }
+
+  /* ---------- 印刷用シート（1年まとめ） ---------- */
+  function buildSummaryPrintSheet() {
+    var y = calcYear(state.year);
+    var isRef = (state.year === REF_YEAR);
+    var annualOnly = !!y.annualOnly;
+    var annualRef = annualOnly ? annualRefFor(state.year) : null;
+    var d = new Date();
+    var dateStr = d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日';
+    var i;
+
+    function pcell(v) { return '<td>' + (v ? plain(v) : '') + '</td>'; }
+    function prow(label, monthly, total, ref, cls) {
+      var h = '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td class="lbl">' + label + '</td>';
+      for (var a = 0; a < 12; a++) h += pcell(monthly[a]);
+      h += '<td class="tot">' + (total ? plain(total) : '') + '</td>';
+      h += '<td class="ref">' + (ref ? plain(ref) : '') + '</td>';
+      var showVs = (!isRef && total > 0);
+      var dd = total - ref;
+      h += '<td class="vs' + (showVs ? (dd > 0 ? ' up' : dd < 0 ? ' down' : '') : '') + '">' + (showVs ? signedPlain(dd) : '—') + '</td>';
+      return h + '</tr>';
+    }
+
+    var rows = '';
+    for (i = 0; i < ITEMS.length; i++) {
+      var k = ITEM_KEYS[i];
+      var mv = y.months.map(function (x) { return x.calc.vals[k] || 0; });
+      rows += prow(NUMS[i] + ' ' + ITEMS[i][1], mv, y.totals[k] || 0, REF_CALC.vals[k] || 0, '');
+      if (k === 'sezon') {
+        for (var s = 0; s < SEZON_SUBS.length; s++) {
+          var sk = SEZON_SUBS[s][0];
+          var sv = y.months.map(function (x) { return (x.md.sezon || {})[sk] || 0; });
+          rows += prow('内訳：' + SEZON_SUBS[s][1], sv, y.sezonSubTot[sk] || 0, REF_2025.sezon[sk], 'sub');
+        }
+      }
+      if (k === 'hokenbochi') {
+        for (var hh = 0; hh < HOKEN_SUBS.length; hh++) {
+          var hk = HOKEN_SUBS[hh][0];
+          var hv = y.months.map(function (x) { return (x.md.hoken || {})[hk] || 0; });
+          rows += prow('内訳：' + HOKEN_SUBS[hh][1], hv, y.hokenSubTot[hk] || 0, REF_2025.hoken[hk], 'sub');
+        }
+      }
+    }
+    rows += prow('合計', y.months.map(function (x) { return x.calc.total; }), y.total, REF_CALC.total, 'major');
+
+    var head = '<tr><th class="lbl">項目</th>';
+    for (var m = 1; m <= 12; m++) head += '<th>' + m + '月</th>';
+    head += '<th class="tot">年間合計</th><th class="ref">2025年実績</th><th class="vs">2025年比</th></tr>';
+
+    var memoLines = [];
+    for (i = 0; i < ITEMS.length; i++) {
+      var mk = ITEM_KEYS[i];
+      var parts = [];
+      if (annualRef) {
+        var am = (annualRef.memos || {})[mk];
+        if (am) parts.push(am);
+      }
+      if (!isRef) {
+        for (var mm = 1; mm <= 12; mm++) {
+          var md = (store.years[String(state.year)] && store.years[String(state.year)].months || {})[String(mm)];
+          var mv2 = md && md.memos ? md.memos[mk] : '';
+          if (mv2) parts.push(mm + '月 ' + mv2);
+        }
+      }
+      if (parts.length) memoLines.push('<span class="pm-memo"><strong>' + NUMS[i] + ' ' + ITEMS[i][1] + '</strong>：' + esc(parts.join(' ／ ')) + '</span>');
+    }
+
+    var vsTotal = (isRef || !y.total) ? '—' : signedPlain(y.total - REF_CALC.total);
+
+    $('printSheet').innerHTML = '' +
+      '<div class="print-head">' +
+        '<h1>白ゆり家計簿　〈収支部〉1年まとめ（' + state.year + '年）</h1>' +
+        '<div class="print-sub">印刷日：' + dateStr + '　／　単位：円</div>' +
+      '</div>' +
+      '<div class="print-totals">' +
+        '<span class="pt">〈支出部〉年間合計　<strong>' + yen(y.total) + '</strong></span>' +
+        '<span class="pt">2025年実績　<strong>' + yen(REF_CALC.total) + '</strong></span>' +
+        '<span class="pt">2025年比　<strong>' + vsTotal + '</strong></span>' +
+        '<span class="pt">' + (annualOnly ? (isRef ? '年額のみ（月別なし）' : '年額のみ（手書き年間表の参考値）') : '入力のある月　<strong>' + y.active + 'か月</strong>') + '</span>' +
+      '</div>' +
+      '<table class="kp"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table>' +
+      (memoLines.length ? '<div class="pm-box"><div class="pm-box-title">メモ</div>' + memoLines.join('　／　') + '</div>' : '') +
+      '<div class="print-foot">※ 「2025年実績」は、手書きの家計簿（写真）に書かれていた2025年（令和7年）の1年分の金額です。「2025年比」は 年間合計 − 2025年実績 です。' + (isRef ? ' 2025年は年額のみのため、月別の欄は空いています。' : (annualOnly ? ' 2026年は手書きの年間表の参考値のため、月別の欄は空いています。' : '')) + '</div>';
+  }
+
+  /* ---------- 印刷用シート（公共料金くらべ） ---------- */
+  function buildUtilityPrintSheet() {
+    var y = calcYear(state.year);
+    var isRef = (state.year === REF_YEAR);
+    var annualOnly = !!y.annualOnly;
+    var active = y.active;
+    var d = new Date();
+    var dateStr = d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日';
+
+    function ucell(v, maxV, heat) {
+      if (!v) return '<td></td>';
+      if (!heat) return '<td>' + plain(v) + '</td>';
+      if (maxV > 0 && v === maxV) return '<td class="max">' + plain(v) + '</td>';
+      var ratio = v / maxV;
+      return '<td style="background:rgba(79,125,91,' + (0.08 + 0.30 * ratio).toFixed(2) + ')">' + plain(v) + '</td>';
+    }
+    function urow(label, monthly, total, ref, cls, heat) {
+      var maxV = 0, i;
+      for (i = 0; i < 12; i++) if (monthly[i] > maxV) maxV = monthly[i];
+      var h = '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td class="lbl">' + label + '</td>';
+      for (i = 0; i < 12; i++) h += ucell(monthly[i] || 0, maxV, heat);
+      h += '<td class="tot">' + (total ? plain(total) : '') + '</td>';
+      h += '<td class="avg">' + ((!isRef && active && total) ? plain(y.avg(total)) : '—') + '</td>';
+      h += '<td class="ref">' + (ref ? plain(ref) : '') + '</td>';
+      var showVs = (!isRef && total > 0);
+      h += '<td class="vs' + (showVs ? ((total - ref) > 0 ? ' up' : (total - ref) < 0 ? ' down' : '') : '') + '">' + (showVs ? signedPlain(total - ref) : '—') + '</td></tr>';
+      return h;
+    }
+
+    var rows = '';
+    for (var s = 0; s < SEZON_SUBS.length; s++) {
+      var sk = SEZON_SUBS[s][0];
+      var mv = y.months.map(function (x) { return (x.md.sezon || {})[sk] || 0; });
+      rows += urow(SEZON_SUBS[s][1], mv, y.sezonSubTot[sk] || 0, REF_2025.sezon[sk], '', true);
+    }
+    rows += urow('内訳合計', y.months.map(function (x) { return x.calc.sezonSubSum; }), y.sezonSubTotal, REF_CALC.sezonSubSum, 'calc', true);
+    rows += urow('⑥ セゾン本体', y.months.map(function (x) { return x.calc.sezonMain; }), y.sezonMainTotal, REF_CALC.sezonMain, '', true);
+    rows += urow('本体との差', y.months.map(function (x) { return x.calc.sezonHasMain ? (x.calc.sezonMain - x.calc.sezonSubSum) : 0; }), y.sezonNoBreakdown ? 0 : y.sezonDiff, REF_CALC.sezonDiff, 'major', false);
+
+    var head = '<tr><th class="lbl">項目</th>';
+    for (var m = 1; m <= 12; m++) head += '<th>' + m + '月</th>';
+    head += '<th class="tot">年間合計</th><th class="avg">月平均</th><th class="ref">2025年実績</th><th class="vs">2025年比</th></tr>';
+
+    var lines = '';
+    if (annualOnly && y.sezonNoBreakdown) {
+      lines = '<span class="pk">2026年は手書きの年間表に⑥セゾンの内訳（光熱費・水道・電話・NHK）が書かれていないため、月別の高い月・安い月はありません。</span>';
+    } else {
+      for (var q = 0; q < SEZON_SUBS.length; q++) {
+        var arr;
+        (function (qq) {
+          var qk = SEZON_SUBS[qq][0];
+          arr = y.months.map(function (x) { return (x.md.sezon || {})[qk] || 0; });
+          var pk = peakOf(arr);
+          lines += '<span class="pk"><strong>' + SEZON_SUBS[qq][1] + '</strong>：' +
+            (pk ? ('いちばん高い月 ' + pk.maxMonth + '月（' + yen(pk.maxVal) + '）' + (pk.minMonth === pk.maxMonth ? '' : '　いちばん安い月 ' + pk.minMonth + '月（' + yen(pk.minVal) + '）')) : 'まだ数字がありません') +
+            '</span>';
+        })(q);
+      }
+    }
+
+    $('printSheet').innerHTML = '' +
+      '<div class="print-head">' +
+        '<h1>白ゆり家計簿　〈収支部〉公共料金くらべ（' + state.year + '年）</h1>' +
+        '<div class="print-sub">印刷日：' + dateStr + '　／　単位：円　／　黄色のマス＝いちばん高い月</div>' +
+      '</div>' +
+      '<div class="print-totals">' +
+        '<span class="pt">光熱費〜NHK 年間合計　<strong>' + ((annualOnly && y.sezonNoBreakdown) ? '—' : yen(y.sezonSubTotal)) + '</strong></span>' +
+        '<span class="pt">2025年実績　<strong>' + yen(REF_CALC.sezonSubSum) + '</strong></span>' +
+        '<span class="pt">2025年比　<strong>' + ((isRef || !active || (annualOnly && y.sezonNoBreakdown)) ? '—' : signedPlain(y.sezonSubTotal - REF_CALC.sezonSubSum)) + '</strong></span>' +
+        '<span class="pt">⑥セゾン本体　<strong>' + yen(y.sezonMainTotal) + '</strong></span>' +
+        '<span class="pt">本体との差　<strong>' + ((annualOnly && y.sezonNoBreakdown) ? '—' : yen(y.sezonDiff)) + '</strong></span>' +
+      '</div>' +
+      '<table class="ku"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="pk-box"><div class="pk-box-title">いちばん高い月・安い月</div>' + lines + '</div>' +
+      '<div class="print-foot">※ 月平均は、入力のある月（' + active + 'か月分）でわった平均です。' + (isRef ? ' 2025年は年額のみの実績です。' : (annualOnly ? ' 2026年は手書き年間表の参考値です。' : '')) + '</div>';
+  }
+
+  function buildPrintSheet() {
+    if (state.tab === 'utility') { buildUtilityPrintSheet(); return; }
+    buildSummaryPrintSheet();
+  }
+
+  /* ---------- 収入の部 ---------- */
+  function cloneIncome(inc) {
+    var out = { nenkin: [], other: [] }, i;
+    for (i = 0; i < inc.nenkin.length; i++) out.nenkin.push({ date: inc.nenkin[i].date || '', amount: inc.nenkin[i].amount || 0 });
+    for (i = 0; i < inc.other.length; i++) out.other.push({ date: inc.other[i].date || '', name: inc.other[i].name || '', amount: inc.other[i].amount || 0 });
+    return out;
+  }
+
+  function blankIncome() {
+    var out = { nenkin: [], other: [] }, i;
+    for (i = 0; i < INC_NENKIN_ROWS; i++) out.nenkin.push({ date: '', amount: 0 });
+    for (i = 0; i < INC_OTHER_MIN_ROWS; i++) out.other.push({ date: '', name: '', amount: 0 });
+    return out;
+  }
+
+  function incomeForYear(y) {
+    var yk = String(y);
+    if (incStore.years[yk]) return cloneIncome(incStore.years[yk]);
+    if (INCOME_DEFAULT[yk]) return cloneIncome(INCOME_DEFAULT[yk]);
+    return blankIncome();
+  }
+
+  function ensureIncomeYear(y) {
+    var yk = String(y);
+    if (!incStore.years[yk]) incStore.years[yk] = cloneIncome(incomeForYear(y));
+    return incStore.years[yk];
+  }
+
+  function calcIncome(inc) {
+    var n = 0, o = 0, i;
+    for (i = 0; i < inc.nenkin.length; i++) n += inc.nenkin[i].amount || 0;
+    for (i = 0; i < inc.other.length; i++) o += inc.other[i].amount || 0;
+    return { nenkin: n, other: o, total: n + o };
+  }
+
+  function sanitizeIncomeYear(sy) {
+    if (!sy || typeof sy !== 'object') return null;
+    var out = { nenkin: [], other: [] }, i, e;
+    var nk = (sy.nenkin && typeof sy.nenkin === 'object') ? sy.nenkin : [];
+    for (i = 0; i < INC_NENKIN_ROWS; i++) {
+      e = (nk[i] && typeof nk[i] === 'object') ? nk[i] : {};
+      out.nenkin.push({
+        date: typeof e.date === 'string' ? e.date.replace(/[\r\n\t]+/g, ' ').trim().slice(0, 12) : '',
+        amount: toAmount(e.amount)
+      });
+    }
+    var ok = (sy.other && typeof sy.other === 'object') ? sy.other : [];
+    var on = Math.max(INC_OTHER_MIN_ROWS, Math.min(ok.length, INC_OTHER_MAX_ROWS));
+    for (i = 0; i < on; i++) {
+      e = (ok[i] && typeof ok[i] === 'object') ? ok[i] : {};
+      var nm = String(e.name === undefined || e.name === null ? '' : e.name).replace(/[\r\n\t]+/g, ' ').trim().slice(0, 40);
+      out.other.push({
+        date: typeof e.date === 'string' ? e.date.replace(/[\r\n\t]+/g, ' ').trim().slice(0, 12) : '',
+        name: nm,
+        amount: toAmount(e.amount)
+      });
+    }
+    return out;
+  }
+
+  function loadIncome() {
+    incStore = { years: {} };
+    try {
+      var raw = localStorage.getItem(INCOME_KEY);
+      if (!raw) return;
+      var obj = JSON.parse(raw);
+      if (!obj || typeof obj !== 'object' || !obj.years || typeof obj.years !== 'object') return;
+      for (var yk in obj.years) {
+        var yn = Number(yk);
+        if (YEARS.indexOf(yn) === -1) continue;
+        var out = sanitizeIncomeYear(obj.years[yk]);
+        if (out) incStore.years[yk] = out;
+      }
+    } catch (err) { incStore = { years: {} }; }
+  }
+
+  function saveIncome() {
+    if (!storageOK) return;
+    try {
+      var payload = { version: 1, savedAt: new Date().toISOString(), years: {} };
+      for (var yk in incStore.years) {
+        var sy = incStore.years[yk];
+        var out = { nenkin: [], other: [] }, i;
+        for (i = 0; i < sy.nenkin.length; i++) out.nenkin.push({ date: sy.nenkin[i].date || '', amount: sy.nenkin[i].amount || 0 });
+        for (i = 0; i < sy.other.length; i++) out.other.push({ date: sy.other[i].date || '', name: sy.other[i].name || '', amount: sy.other[i].amount || 0 });
+        payload.years[yk] = out;
+      }
+      localStorage.setItem(INCOME_KEY, JSON.stringify(payload));
+    } catch (err) {}
+  }
+
+  function buildIncomeRows() {
+    var inc = incomeForYear(state.year);
+    var h = '', i;
+    for (i = 0; i < INC_NENKIN_ROWS; i++) {
+      h += '<div class="inc-row">' +
+        '<div class="inc-row-main">' +
+          '<input class="inc-date-in" type="text" maxlength="12" data-inc-date="nenkin:' + i + '" placeholder="日付" autocomplete="off" aria-label="基礎年金・共済年金 ' + (i + 1) + '回目の日付">' +
+          '<span class="inc-name">' + (i + 1) + '回目　基礎年金・共済年金</span>' +
+        '</div>' +
+        '<span class="amount inc-amount"><span class="yen" aria-hidden="true">¥</span><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="0" data-inc-amt="nenkin:' + i + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="基礎年金・共済年金 ' + (i + 1) + '回目の金額"></span>' +
+      '</div>';
+    }
+    $('incNenkinRows').innerHTML = h;
+    h = '';
+    for (i = 0; i < inc.other.length; i++) {
+      h += '<div class="inc-row">' +
+        '<div class="inc-row-main">' +
+          '<input class="inc-date-in" type="text" maxlength="12" data-inc-date="other:' + i + '" placeholder="日付" autocomplete="off" aria-label="その他の収入 ' + (i + 1) + '件目の日付">' +
+          '<input class="inc-name-in" type="text" maxlength="40" data-inc-name="other:' + i + '" placeholder="内容（例：第一フロンティア）" autocomplete="off" aria-label="その他の収入 ' + (i + 1) + '件目の内容">' +
+        '</div>' +
+        '<span class="amount inc-amount"><span class="yen" aria-hidden="true">¥</span><input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="0" data-inc-amt="other:' + i + '" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="その他の収入 ' + (i + 1) + '件目の金額"></span>' +
+      '</div>';
+    }
+    $('incOtherRows').innerHTML = h;
+    $('incAddOther').hidden = inc.other.length >= INC_OTHER_MAX_ROWS;
+    fillIncomeInputs();
+  }
+
+  function fillIncomeInputs() {
+    var inc = incomeForYear(state.year);
+    var i, el, p, list, idx, o;
+    var dates = document.querySelectorAll('#viewIncome input[data-inc-date]');
+    for (i = 0; i < dates.length; i++) {
+      el = dates[i]; p = el.dataset.incDate.split(':'); idx = Number(p[1]);
+      list = (p[0] === 'nenkin') ? inc.nenkin : inc.other;
+      o = list[idx];
+      el.value = (o && o.date) ? o.date : '';
+    }
+    var names = document.querySelectorAll('#viewIncome input[data-inc-name]');
+    for (i = 0; i < names.length; i++) {
+      el = names[i]; p = el.dataset.incName.split(':'); idx = Number(p[1]);
+      o = inc.other[idx];
+      el.value = (o && o.name) ? o.name : '';
+    }
+    var amts = document.querySelectorAll('#viewIncome input[data-inc-amt]');
+    for (i = 0; i < amts.length; i++) {
+      el = amts[i]; p = el.dataset.incAmt.split(':'); idx = Number(p[1]);
+      list = (p[0] === 'nenkin') ? inc.nenkin : inc.other;
+      o = list[idx];
+      el.value = (o && o.amount) ? fmtN(o.amount) : '';
+    }
+  }
+
+  function updateIncomeCalc() {
+    var inc = incomeForYear(state.year);
+    var c = calcIncome(inc);
+    $('incTotalNenkin').textContent = yen(c.nenkin);
+    $('incTotalOther').textContent = yen(c.other);
+    $('incTotal').textContent = yen(c.total);
+    $('outIncNenkin').textContent = yen(c.nenkin);
+    $('outIncOther').textContent = yen(c.other);
+    $('outIncTotal').textContent = yen(c.total);
+    $('incNote').textContent = (state.year === 2026)
+      ? '2026年度（令和8年度）は、手書きの収入表（写真）の金額が入っています。金額・日付・内容はタップして直せます（直すと自動で保存されます）。'
+      : (state.year + '年は、まだ収入の数字が入っていません。金額をタップして入れてください（自動で保存されます）。');
+    updateBalanceCard();
+  }
+
+  function incSet(kind, idx, field, value) {
+    var inc = ensureIncomeYear(state.year);
+    var list = (kind === 'nenkin') ? inc.nenkin : inc.other;
+    if (!list[idx]) list[idx] = (kind === 'nenkin') ? { date: '', amount: 0 } : { date: '', name: '', amount: 0 };
+    list[idx][field] = value;
+    saveIncome();
+  }
+
+  function updateBalanceCard() {
+    var y = calcYear(state.year);
+    var ic = calcIncome(incomeForYear(state.year));
+    var hasInc = ic.total > 0;
+    var hasExp = y.total > 0;
+    $('balanceTitle').textContent = state.year + '年の年間収支（収入 − 支出）';
+    $('balIncome').textContent = hasInc ? yen(ic.total) : '—';
+    $('balExpense').textContent = hasExp ? yen(y.total) : '—';
+    var netEl = $('balNet');
+    if (hasInc && hasExp) {
+      var d = ic.total - y.total;
+      netEl.textContent = signedYen(d);
+      netEl.className = 'bal-value' + (d > 0 ? ' plus' : d < 0 ? ' minus' : '');
+    } else {
+      netEl.textContent = '—';
+      netEl.className = 'bal-value';
+    }
+    var filled = countFilledItems(y.totals);
+    $('balIncomeSub').textContent = hasInc ? '収入の部より' : 'まだ入っていません';
+    $('balExpenseSub').textContent = hasExp
+      ? (y.annualOnly ? '入力済' + filled + '項目（手書き年間表）' : '入力のある月　' + y.active + 'か月')
+      : 'まだ入っていません';
+    $('balNetSub').textContent = (hasInc && hasExp) ? ((ic.total - y.total) >= 0 ? '収入のほうが多い' : '支出のほうが多い') : '';
+    var est = (y.annualOnly && hasInc);
+    $('balanceTag').hidden = !est;
+    $('balNote').textContent = !hasInc
+      ? '「収入の部」タブで収入の数字を入れると、差引（収入 − 支出）が出ます。'
+      : (est
+        ? (state.year === 2026
+          ? '⑨ 医療費・⑬ 家計費（概算）×3・⑭ 保険・墓地管理 がまだ空欄のため、参考の数字です。収入は2026年度の手書きの収入表、支出は2026年の手書き年間表の金額です。'
+          : '支出は手書きの年間表の参考値です。')
+        : '収入は「収入の部」、支出は「月ごとの入力」に入れた数字の合計です。');
+  }
+
+  function bindIncomeEvents() {
+    var view = $('viewIncome');
+
+    view.addEventListener('focusin', function (e) {
+      var el = e.target;
+      if (!el || !el.matches) return;
+      if (el.matches('input[data-inc-amt]')) {
+        el.value = el.value.replace(/[^\d]/g, '');
+        requestAnimationFrame(function () { try { el.select(); } catch (err) {} });
+      }
+    });
+
+    view.addEventListener('focusout', function (e) {
+      var el = e.target;
+      if (!el || !el.matches) return;
+      if (el.matches('input[data-inc-amt]')) {
+        var n = parseDigits(el.value);
+        var p = el.dataset.incAmt.split(':');
+        incSet(p[0], Number(p[1]), 'amount', n);
+        el.value = n ? fmtN(n) : '';
+        updateIncomeCalc();
+      } else if (el.matches('input[data-inc-date]')) {
+        var t = el.value.replace(/\s+/g, ' ').trim().slice(0, 12);
+        if (el.value !== t) el.value = t;
+        var p2 = el.dataset.incDate.split(':');
+        incSet(p2[0], Number(p2[1]), 'date', t);
+      } else if (el.matches('input[data-inc-name]')) {
+        var t2 = el.value.replace(/\s+/g, ' ').trim().slice(0, 40);
+        if (el.value !== t2) el.value = t2;
+        var p3 = el.dataset.incName.split(':');
+        incSet('other', Number(p3[1]), 'name', t2);
+      }
+    });
+
+    view.addEventListener('input', function (e) {
+      var el = e.target;
+      if (!el || !el.matches) return;
+      if (el.matches('input[data-inc-amt]')) {
+        var d = el.value.replace(/[^\d]/g, '');
+        if (d.length > 10) d = d.slice(0, 10);
+        d = d.replace(/^0+(?=\d)/, '');
+        if (el.value !== d) el.value = d;
+        var p = el.dataset.incAmt.split(':');
+        incSet(p[0], Number(p[1]), 'amount', d ? Number(d) : 0);
+        updateIncomeCalc();
+      } else if (el.matches('input[data-inc-date]')) {
+        var p2 = el.dataset.incDate.split(':');
+        incSet(p2[0], Number(p2[1]), 'date', el.value.slice(0, 12));
+      } else if (el.matches('input[data-inc-name]')) {
+        var p3 = el.dataset.incName.split(':');
+        incSet('other', Number(p3[1]), 'name', el.value.slice(0, 40));
+      }
+    });
+
+    $('incAddOther').addEventListener('click', function () {
+      var inc = ensureIncomeYear(state.year);
+      if (inc.other.length >= INC_OTHER_MAX_ROWS) return;
+      inc.other.push({ date: '', name: '', amount: 0 });
+      saveIncome();
+      buildIncomeRows();
+      updateIncomeCalc();
+      toast('「その他の収入」に1行ふやしました');
+    });
+  }
+
+  /* ---------- 画面の切りかえ ---------- */
+  function refreshCalc() {
+    updateMonthMarks();
+    updateMonthCalc();
+    updateSummary();
+    updateUtility();
+    updateYearCompare();
+    updateRef2026Card();
+    updateIncomeCalc();
+    buildPrintSheet();
+  }
+
+  function goMonth(m, scroll) {
+    if (m < 1 || m > 12 || m === state.month) return;
+    state.month = m;
+    saveUI();
+    updateMonthSelection();
+    fillInputs();
+    updateMonthMarks();
+    updateMonthNav();
+    if (scroll) {
+      var grid = $('monthGrid');
+      if (grid && grid.scrollIntoView) {
+        try { grid.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        catch (err) { grid.scrollIntoView(); }
+      }
+    }
+  }
+
+  function syncYearButtons() {
+    var btns = document.querySelectorAll('.year-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var on = Number(b.dataset.year) === state.year;
+      if (on) b.classList.add('active'); else b.classList.remove('active');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function syncTabUI() {
+    var tab = state.tab;
+    $('tabInput').setAttribute('aria-selected', tab === 'input' ? 'true' : 'false');
+    $('tabSummary').setAttribute('aria-selected', tab === 'summary' ? 'true' : 'false');
+    $('tabUtility').setAttribute('aria-selected', tab === 'utility' ? 'true' : 'false');
+    $('tabIncome').setAttribute('aria-selected', tab === 'income' ? 'true' : 'false');
+    $('viewInput').hidden = tab !== 'input';
+    $('viewSummary').hidden = tab !== 'summary';
+    $('viewUtility').hidden = tab !== 'utility';
+    $('viewIncome').hidden = tab !== 'income';
+    document.body.dataset.tab = tab;
+    var isRef = (state.year === REF_YEAR);
+    $('ref2025Banner').hidden = !isRef;
+    $('ref2026Card').hidden = (state.year !== 2026);
+    $('inputBody').hidden = isRef;
+    $('monthNav').hidden = (tab !== 'input') || isRef;
+  }
+
+  function setYear(y) {
+    if (YEARS.indexOf(y) === -1 || y === state.year) return;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    state.year = y;
+    saveUI();
+    syncYearButtons();
+    syncTabUI();
+    fillInputs();
+    updateMonthMarks();
+    updateSummary();
+    updateUtility();
+    updateYearCompare();
+    updateRef2026Card();
+    buildIncomeRows();
+    updateIncomeCalc();
+    buildPrintSheet();
+    toast(y + '年に切りかえました');
+  }
+
+  function setTab(tab) {
+    if (tab !== 'input' && tab !== 'summary' && tab !== 'utility' && tab !== 'income') return;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    state.tab = tab;
+    saveUI();
+    syncTabUI();
+    if (tab === 'summary') updateSummary();
+    if (tab === 'utility') updateUtility();
+    if (tab === 'income') updateIncomeCalc();
+    buildPrintSheet();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- トースト ---------- */
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.hidden = false;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 3600);
+  }
+
+  /* ---------- 2段階の確認ダイアログ ---------- */
+  var modalStep = 0;
+  var backdrop = $('modalBackdrop');
+
+  function openModal() {
+    modalStep = 1;
+    $('modalTitle').textContent = state.year + '年の〈支出部〉の数字を消しますか？';
+    $('modalDesc').textContent = 'この年に入力した〈支出部〉の数字（内訳・メモも）を、ぜんぶ消す準備をします。まだ消えません。';
+    $('modalCancel').textContent = 'やめる';
+    $('modalOk').textContent = 'つぎへ';
+    $('modalOk').className = 'btn-modal ok-next';
+    backdrop.hidden = false;
+    document.body.classList.add('modal-open');
+    try { $('modalCancel').focus(); } catch (err) {}
+  }
+
+  function closeModal() {
+    backdrop.hidden = true;
+    document.body.classList.remove('modal-open');
+    modalStep = 0;
+  }
+
+  function clearYear() {
+    delete store.years[String(state.year)];
+    saveStore();
+    closeModal();
+    fillInputs();
+    updateMonthMarks();
+    updateSummary();
+    updateUtility();
+    updateYearCompare();
+    updateRef2026Card();
+    updateIncomeCalc();
+    buildPrintSheet();
+    toast(state.year + '年の〈支出部〉の数字を消しました');
+  }
+
+  /* ---------- イベント ---------- */
+  function bindFormEvents() {
+    var form = $('monthForm');
+
+    form.addEventListener('focusin', function (e) {
+      var el = e.target;
+      if (!el || !el.matches) return;
+      if (el.matches('input[data-sh]') || el.matches('input[data-sub]')) {
+        if (el.readOnly) return;
+        document.body.classList.add('typing');
+        el.value = el.value.replace(/[^\d]/g, '');
+        requestAnimationFrame(function () { try { el.select(); } catch (err) {} });
+      }
+    });
+
+    form.addEventListener('focusout', function (e) {
+      var el = e.target;
+      if (!el || !el.matches) return;
+      if (el.matches('input[data-sh]')) {
+        document.body.classList.remove('typing');
+        if (el.readOnly) return;
+        var n = parseDigits(el.value);
+        setAmount(state.month, el.dataset.sh, n);
+        el.value = n ? fmtN(n) : '';
+        refreshCalc();
+      } else if (el.matches('input[data-sub]')) {
+        document.body.classList.remove('typing');
+        var parts = el.dataset.sub.split(':');
+        var n2 = parseDigits(el.value);
+        setSub(state.month, parts[0], parts[1], n2);
+        el.value = n2 ? fmtN(n2) : '';
+        refreshCalc();
+      } else if (el.matches('input[data-memo]')) {
+        var t = el.value.replace(/\s+/g, ' ').trim().slice(0, 60);
+        if (el.value !== t) el.value = t;
+        setMemo(state.month, el.dataset.memo, t);
+        refreshCalc();
+      }
+    });
+
+    form.addEventListener('input', function (e) {
+      var el = e.target;
+      if (!el || !el.matches) return;
+      if (el.matches('input[data-sh]')) {
+        if (el.readOnly) return;
+        var d = el.value.replace(/[^\d]/g, '');
+        if (d.length > 10) d = d.slice(0, 10);
+        d = d.replace(/^0+(?=\d)/, '');
+        if (el.value !== d) el.value = d;
+        setAmount(state.month, el.dataset.sh, d ? Number(d) : 0);
+        refreshCalc();
+      } else if (el.matches('input[data-sub]')) {
+        var d2 = el.value.replace(/[^\d]/g, '');
+        if (d2.length > 10) d2 = d2.slice(0, 10);
+        d2 = d2.replace(/^0+(?=\d)/, '');
+        if (el.value !== d2) el.value = d2;
+        var parts = el.dataset.sub.split(':');
+        setSub(state.month, parts[0], parts[1], d2 ? Number(d2) : 0);
+        refreshCalc();
+      } else if (el.matches('input[data-memo]')) {
+        var t = el.value.slice(0, 60);
+        setMemo(state.month, el.dataset.memo, t.trim());
+        updateMonthMarks();
+        updateSummary();
+        buildPrintSheet();
+      }
+    });
+
+    $('chkHokenManual').addEventListener('change', function () {
+      var on = this.checked;
+      setHokenManual(state.month, on);
+      applyHokenMode();
+      var md = getMonth(state.month, false) || {};
+      if (on) {
+        var v = (md.items || {}).hokenbochi || 0;
+        if (inputs.hokenbochi) inputs.hokenbochi.value = v ? fmtN(v) : '';
+      } else {
+        var c = calcMonth(md);
+        if (inputs.hokenbochi) inputs.hokenbochi.value = c.hokenSubSum ? fmtN(c.hokenSubSum) : '';
+      }
+      refreshCalc();
+    });
+
+    $('sezonApply').addEventListener('click', function () {
+      var md = getMonth(state.month, false) || {};
+      var c = calcMonth(md);
+      if (c.sezonSubSum <= 0) return;
+      setAmount(state.month, 'sezon', c.sezonSubSum);
+      if (inputs.sezon) inputs.sezon.value = fmtN(c.sezonSubSum);
+      refreshCalc();
+      toast('⑥セゾン本体に内訳合計を入れました');
+    });
+  }
+
+  function bindOtherEvents() {
+    var yb = document.querySelectorAll('.year-btn');
+    for (var i = 0; i < yb.length; i++) {
+      (function (b) {
+        b.addEventListener('click', function () { setYear(Number(b.dataset.year)); });
+      })(yb[i]);
+    }
+
+    $('tabInput').addEventListener('click', function () { setTab('input'); });
+    $('tabSummary').addEventListener('click', function () { setTab('summary'); });
+    $('tabUtility').addEventListener('click', function () { setTab('utility'); });
+    $('tabIncome').addEventListener('click', function () { setTab('income'); });
+    $('btnGo2026Summary').addEventListener('click', function () { setTab('summary'); });
+    bindIncomeEvents();
+
+    $('prevMonth').addEventListener('click', function () { goMonth(state.month - 1, true); });
+    $('nextMonth').addEventListener('click', function () { goMonth(state.month + 1, true); });
+
+    $('btnPrint').addEventListener('click', function () {
+      buildSummaryPrintSheet();
+      window.print();
+    });
+    $('btnUtilPrint').addEventListener('click', function () {
+      buildUtilityPrintSheet();
+      window.print();
+    });
+    window.addEventListener('beforeprint', function () { buildPrintSheet(); });
+
+    $('btnClear').addEventListener('click', function () {
+      if (state.year === REF_YEAR) {
+        toast('2025年は参考の実績なので消せません');
+        return;
+      }
+      if (!hasYearData(state.year)) {
+        toast(state.year + '年には、まだ〈支出部〉の数字が入っていません');
+        return;
+      }
+      openModal();
+    });
+
+    $('modalCancel').addEventListener('click', closeModal);
+
+    $('modalOk').addEventListener('click', function () {
+      if (modalStep === 1) {
+        modalStep = 2;
+        $('modalTitle').textContent = '本当に消しますか？';
+        $('modalDesc').textContent = state.year + '年の〈支出部〉の数字が、ぜんぶ消えます。元に戻すことはできません。';
+        $('modalOk').textContent = '消す';
+        $('modalOk').className = 'btn-modal ok-danger';
+        try { $('modalCancel').focus(); } catch (err) {}
+      } else {
+        clearYear();
+      }
+    });
+
+    backdrop.addEventListener('click', function (e) {
+      if (e.target === backdrop) closeModal();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !backdrop.hidden) closeModal();
+    });
+  }
+
+  /* ---------- 初期化 ---------- */
+  function init() {
+    if (!storageOK) $('storageWarn').hidden = false;
+    loadUI();
+    loadStore();
+    loadIncome();
+    buildMonthForm();
+    buildMonthGrid();
+    buildIncomeRows();
+    bindFormEvents();
+    bindOtherEvents();
+    syncYearButtons();
+    syncTabUI();
+    updateMonthSelection();
+    fillInputs();
+    updateMonthMarks();
+    updateMonthNav();
+    updateSummary();
+    updateUtility();
+    updateYearCompare();
+    updateRef2026Card();
+    updateIncomeCalc();
+    buildPrintSheet();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
